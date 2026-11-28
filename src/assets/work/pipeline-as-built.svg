@@ -79,7 +79,7 @@
     <text x="599" y="490">Check</text>
     <text x="831" y="490">Draft</text>
     <text x="1063" y="490">Review</text>
-    <text x="1295" y="490" fill="#ffffff">Publish</text>
+    <text x="1295" y="490" fill="#ffffff">Format</text>
     <text x="367" y="790">Rules</text>
   </g>
 
@@ -96,7 +96,7 @@
     <text x="1063" y="526">Writers and</text>
     <text x="1063" y="549">product managers</text>
 
-    <text x="1295" y="526" fill="#e6e6ff">To the help portal,</text>
+    <text x="1295" y="526" fill="#e6e6ff">To RoboHelp HTML,</text>
     <text x="1295" y="549" fill="#e6e6ff">in mere minutes</text>
 
     <text x="367" y="824">From management’s</text>

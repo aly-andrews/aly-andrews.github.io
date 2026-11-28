@@ -22,7 +22,7 @@ That is the most portable thing I own. Once you can name the concept, you can go
 
 Coming from Docs as Code meant I showed up with assumptions that weren’t obvious in the new environment. That content should be diffable. That reviews should leave a record. That automated checks belong in the pipeline rather than in somebody’s memory. Some of those translated directly and some didn’t, but all of them were worth raising and a few are now part of how we work.
 
-One small example: Publishing an article meant converting content (drafted in Google Docs) into the HTML our help portal expects. The first time I did that by hand, I paid enough attention to notice that nearly every decision I was making was mechanical and repeatable. So I wrote the conversion down as a plan with the edge cases named. Naming the edge cases is what turns a chore into something you can automate later.
+One small example: Formatting an article meant converting content (drafted in Google Docs) into the HTML our help portal expects. The first time I did that by hand, I paid enough attention to notice that nearly every decision I was making was mechanical and repeatable. So I wrote the conversion down as a plan with the edge cases named. Naming the edge cases is what turns a chore into something you can automate later.
 
 The tool didn’t ask me to think that way. Working in a pipeline for years, where nothing happens twice by hand if you can help it, is what made the question occur to me at all.
 

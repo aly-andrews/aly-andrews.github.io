@@ -6,7 +6,7 @@ summary: "A Claude-powered pipeline from engineering tickets to release notes, h
 types: [AI pipelines, Docs]
 order: 1
 image: ../../assets/work/pipeline-as-built.png
-imageAlt: "A diagram of the release notes pipeline as built. Jira tickets feed a triage command that handles 250 tickets a week, driven by a rule system built from management's triage framework. A person checks the triage before any drafting. A draft command then reads three sources, the Jira tickets, GitHub changelogs and the docs repository, to write release notes and article updates. Writers and product managers review them, and a publish command sends them to the help portal in mere minutes. A dotted arrow shows the rules being calibrated against published notes."
+imageAlt: "A diagram of the release notes pipeline as built. Jira tickets feed a triage command that handles 250 tickets a week, driven by a rule system built from management's triage framework. A person checks the triage before any drafting. A draft command then reads three sources, the Jira tickets, GitHub changelogs and the docs repository, to write release notes and article updates. Writers and product managers review them, and a format command turns them into RoboHelp HTML in mere minutes. A dotted arrow shows the rules being calibrated against published notes."
 cover: ../../assets/covers/release-notes-pipeline.svg
 featured: true
 stats:
@@ -20,7 +20,7 @@ stats:
     label: "from release pull to review-ready drafts, down from 3 days"
     count: { from: 3, to: 1, suffix: " days", one: " day" }
   - value: "5 mins"
-    label: "to publish the weekly release to the help portal, down from a day"
+    label: "to format the weekly release for RoboHelp, down from a day"
     count: { to: 5, suffix: " mins", one: " min" }
 deck: false
 posts:
@@ -47,7 +47,7 @@ I ended up building a Claude-powered release notes pipeline from scratch, and it
 
 This is the pipeline as I built it:
 
-![The pipeline as built. Jira tickets feed a triage command that handles 250 tickets a week, driven by a rule system built from management's triage framework. A person checks the triage before any drafting. A draft command then reads three sources, the Jira tickets, GitHub changelogs and the docs repository, to write release notes and article updates. Writers and product managers review them, and a publish command sends them to the help portal in mere minutes. A dotted arrow shows the rules being calibrated against published notes.](../../assets/work/pipeline-as-built.png)
+![The pipeline as built. Jira tickets feed a triage command that handles 250 tickets a week, driven by a rule system built from management's triage framework. A person checks the triage before any drafting. A draft command then reads three sources, the Jira tickets, GitHub changelogs and the docs repository, to write release notes and article updates. Writers and product managers review them, and a format command turns them into RoboHelp HTML in mere minutes. A dotted arrow shows the rules being calibrated against published notes.](../../assets/work/pipeline-as-built.png)
 
 What changed between the pitch and the build:
 
@@ -81,14 +81,14 @@ The pipeline I created is far more than the release notes. It acts as an automat
 >
 > [Read my answer in “The file is the memory”](/blog/the-file-is-the-memory/)  
 
-## Publishing in mere minutes
+## Formatting in mere minutes
 
-The last step turns the reviewed release notes and article updates into the HTML RoboHelp needs for our help portal. Publishing the weekly release used to take a solid day by hand. Now a teammate runs it as a slash command and it takes minutes.
+The last step turns the reviewed release notes and article updates into the HTML RoboHelp needs for our help portal. Formatting the weekly release used to take a solid day by hand. Now a teammate runs it as a slash command and it takes minutes.
 
 [Read how the converter started in “Same concepts, different tool”](/blog/same-concepts-different-tool/)
 
 ## The wrap-up
 
-I pitched a release notes workflow from a scenario and a handful of sample tickets. What I actually built triages the tickets, drafts the release notes and the article updates, publishes them and feeds the product deck.
+I pitched a release notes workflow from a scenario and a handful of sample tickets. What I actually built triages the tickets, drafts the release notes and the article updates, formats them for RoboHelp and feeds the product deck.
 
 The design changed. The thinking behind it didn’t. It was never a speed problem. It was a reliability and trust problem, and there is still a person at every checkpoint.
