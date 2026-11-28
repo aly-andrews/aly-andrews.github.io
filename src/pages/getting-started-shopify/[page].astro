@@ -1,0 +1,24 @@
+---
+// One inner page of the "Getting started on Shopify" manual. Astro
+// builds a page from this file for every Markdown file in
+// src/content/manual/, except the opening page (welcome.md), which is
+// index.astro beside this file. How a manual page looks is in
+// src/layouts/Manual.astro.
+import { getCollection } from 'astro:content';
+import Manual from '../../layouts/Manual.astro';
+
+export async function getStaticPaths() {
+  const pages = (await getCollection('manual')).sort((a, b) => a.data.order - b.data.order);
+
+  return pages
+    .filter((page) => page.id !== 'welcome')
+    .map((page) => ({
+      params: { page: page.id },
+      props: { page, pages },
+    }));
+}
+
+const { page, pages } = Astro.props;
+---
+
+<Manual page={page} pages={pages} />

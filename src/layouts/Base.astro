@@ -1,0 +1,261 @@
+---
+// The frame every page shares: the <head>, the menu, the top of the
+// page and the footer. Each page fills in the middle.
+import '../styles/global.css';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import Trail from '../components/Trail.astro';
+
+interface Props {
+  /**
+   * The pages above this one, shown as a row of small links over the
+   * heading. For a project: [{ label: 'Work', href: '/work/' }].
+   */
+  trail?: { label: string; href: string }[];
+  /** Browser tab title. Leave out on the home page. */
+  title?: string;
+  /** One sentence for search results and link previews. */
+  description?: string;
+  /** Small line above the heading, for example a post's date. */
+  eyebrow?: string;
+  /** Page heading shown at the top (inner pages). */
+  heading?: string;
+  /** One or two sentences under the heading. */
+  intro?: string;
+  /**
+   * Fills the top of the page with one flat colour. Leave it out for
+   * a white top. Every page leaves it out at the moment.
+   */
+  band?: 'lavender' | 'lime' | 'sky' | 'blush';
+  /**
+   * The picture shown when a link to this page is shared on LinkedIn,
+   * Slack, iMessage and so on: a path from the site root, for example
+   * "/share-image.png". Leave it out to use the site's share image.
+   */
+  shareImage?: string;
+}
+
+const {
+  title,
+  description = 'Aly Andrews is a technical writer building AI pipelines.',
+  eyebrow,
+  heading,
+  intro,
+  band,
+  trail = [],
+  shareImage = '/share-image.png',
+} = Astro.props;
+
+// Link previews need full addresses, starting with https://.
+const pageUrl = new URL(Astro.url.pathname, Astro.site).href;
+const shareImageUrl = new URL(shareImage, Astro.site).href;
+
+const pageTitle = title
+  ? `${title} | Aly Andrews`
+  : 'Aly Andrews | Technical writer building AI pipelines';
+
+// A page can pass shapes to sit beside its heading (see PageArt.astro).
+const hasArt = Astro.slots.has('art');
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="canonical" href={pageUrl} />
+    {/* What LinkedIn, Slack, iMessage and others show when this page is shared */}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Aly Andrews" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={pageUrl} />
+    <meta property="og:image" content={shareImageUrl} />
+    {shareImage === '/share-image.png' && (
+      <meta property="og:image:alt" content="Aly Andrews, technical writer building AI pipelines" />
+    )}
+    <meta name="twitter:card" content="summary_large_image" />
+    {/* Runs before the page draws, so fade-in content never flashes. */}
+    <script is:inline>
+      document.documentElement.classList.add('js');
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to main content</a>
+
+    <header class:list={['page-head', band, { band: band }]}>
+      <div class="wrap">
+        <Nav />
+        <slot name="hero" />
+        {
+          heading && (
+            <div class:list={['page-title', { 'with-art': hasArt }]}>
+              <div class="words">
+                {trail.length > 0 && <Trail steps={trail} />}
+                {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+                <h1>{heading}</h1>
+                {intro && <p>{intro}</p>}
+              </div>
+              <slot name="art" />
+            </div>
+          )
+        }
+      </div>
+    </header>
+
+    <main id="main" class="wrap">
+      <slot />
+    </main>
+
+    <Footer />
+
+    <script>
+      // Fades in anything with the class "reveal" the first time it
+      // comes on screen. The styles are in src/styles/global.css.
+      const waiting = new Set(document.querySelectorAll('.reveal'));
+
+      function revealVisible() {
+        waiting.forEach((element) => {
+          const box = element.getBoundingClientRect();
+          const onScreen = box.height > 0 && box.top < window.innerHeight * 0.92 && box.bottom > 0;
+          if (onScreen) {
+            element.classList.add('in');
+            waiting.delete(element);
+          }
+        });
+      }
+
+      window.addEventListener('scroll', revealVisible, { passive: true });
+      window.addEventListener('resize', revealVisible);
+      revealVisible();
+
+      // Any link that leaves the site opens in a new tab, so a visitor
+      // never loses their place here. Links in
+      // Markdown and the ones written into the page files already carry
+      // this when the site is built. This is the safety net for a link
+      // added later without it. Links within the site, email links and
+      // links that already say where to open are left alone.
+      document.querySelectorAll<HTMLAnchorElement>('a[href]').forEach((link) => {
+        const leavesTheSite = /^https?:$/.test(link.protocol) && link.host !== window.location.host;
+        if (leavesTheSite && !link.target) {
+          link.target = '_blank';
+          link.rel = 'noopener';
+        }
+      });
+
+      // Spinning shapes turn as the page scrolls. This keeps one number
+      // up to date, --scroll-turn, and the shapes follow it (see
+      // "Spinning shapes" in src/components/Shape.astro). It does nothing
+      // on a page with no spinning shapes, or with "reduce motion" on.
+      const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const hasSpinners = document.querySelector('.spins') !== null;
+
+      if (hasSpinners && !calm) {
+        let waiting = false;
+
+        const turn = () => {
+          // A full turn for every 1,800 pixels scrolled.
+          const degrees = (window.scrollY * 0.2).toFixed(1);
+          document.documentElement.style.setProperty('--scroll-turn', `${degrees}deg`);
+          waiting = false;
+        };
+
+        window.addEventListener(
+          'scroll',
+          () => {
+            if (waiting) return;
+            waiting = true;
+            requestAnimationFrame(turn);
+          },
+          { passive: true },
+        );
+        turn();
+      }
+    </script>
+  </body>
+</html>
+
+<style>
+  /* A coloured top, for a page that sets "band". No page does at the moment. */
+  .page-head.lavender {
+    background: var(--lavender);
+  }
+
+  .page-head.lime {
+    background: var(--lime);
+  }
+
+  .page-head.sky {
+    background: var(--sky);
+  }
+
+  .page-head.blush {
+    background: var(--blush);
+  }
+
+  .page-title {
+    padding-top: 64px;
+  }
+
+  /* The page's content sits on top of any shapes beside the heading,
+     so a shape can tuck behind the first card. */
+  main {
+    position: relative;
+    z-index: 1;
+  }
+
+  .band .page-title {
+    padding-top: 22px;
+  }
+
+  .band .words {
+    padding-bottom: 46px;
+  }
+
+  /* Heading on the left, shapes on the right */
+  .page-title.with-art {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 400px;
+    gap: 40px;
+  }
+
+  .words {
+    max-width: 44em;
+  }
+
+  .page-title h1 {
+    font-size: clamp(34px, 4.6vw, 56px);
+    letter-spacing: -0.035em;
+  }
+
+  .page-title p {
+    margin-top: 18px;
+    font-size: 19px;
+    color: var(--ink-soft);
+  }
+
+  .page-title .eyebrow {
+    margin: 0 0 10px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--accent);
+  }
+
+  @media (max-width: 900px) {
+    .page-title {
+      padding-top: 36px;
+    }
+
+    .page-title.with-art {
+      grid-template-columns: 1fr;
+    }
+
+    .band .words {
+      padding-bottom: 34px;
+    }
+  }
+</style>

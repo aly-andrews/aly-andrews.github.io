@@ -1,0 +1,63 @@
+---
+// The trail above a page heading. It shows where the page sits in the
+// site, as a row of small links: Work / Getting started on Shopify.
+// Each link is a page above this one. The heading under the trail is
+// the page itself, so it is not repeated here.
+interface Props {
+  steps: { label: string; href: string }[];
+}
+
+const { steps } = Astro.props;
+---
+
+<nav class="trail no-print" aria-label="You are here">
+  <ol>
+    {
+      steps.map((step) => (
+        <li>
+          <a href={step.href}>{step.label}</a>
+        </li>
+      ))
+    }
+  </ol>
+</nav>
+
+<style>
+  .trail {
+    margin-bottom: 22px;
+  }
+
+  ol {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* A slash after each step, leading on to the next one or to the heading */
+  li::after {
+    content: '/';
+    margin: 0 10px;
+    color: var(--muted);
+  }
+
+  /* Grey pills that turn lime when pointed at, like the Work filter */
+  a {
+    display: inline-block;
+    padding: 5px 14px;
+    border-radius: 999px;
+    background: var(--soft);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink-soft);
+    transition: background 0.2s, color 0.2s;
+  }
+
+  a:hover {
+    background: var(--lime);
+    color: var(--ink);
+  }
+</style>

@@ -1,0 +1,172 @@
+---
+// One loose shape. Pages scatter these around their content, so the
+// shapes overlap cards and pictures instead of sitting in a block.
+//
+// The shape only draws itself. The page that uses it decides where it
+// goes, with a class and a few lines in its own <style> block. For an
+// example, see "Loose shapes" in src/pages/work/index.astro.
+interface Props {
+  kind: 'arch' | 'ring' | 'flower' | 'quarter' | 'half' | 'pill' | 'dots' | 'pinwheel';
+  /** A colour name from global.css, for example "magenta". */
+  color: string;
+  /** A second colour, for the flower's centre, the arch's line and the dots. */
+  accent?: string;
+  /** Width in pixels on a large screen. Phones show it smaller. */
+  size?: number;
+  /** Degrees to turn the shape, for example 90. */
+  turn?: number;
+  /**
+   * Whether the shape spins. Pinwheels and flowers spin unless this is
+   * set to false. Other shapes stay still unless it is set to true.
+   */
+  spin?: boolean;
+  class?: string;
+}
+
+// "rest" carries the marker Astro adds so the page that uses this
+// can style it from its own <style> block.
+const {
+  kind,
+  color,
+  accent = 'lime',
+  size = 120,
+  turn = 0,
+  spin,
+  class: className,
+  ...rest
+} = Astro.props;
+
+// Pinwheels and flowers look the same from every side, so they are the
+// ones that spin. (An arch or a pill would look as if it were falling over.)
+const spins = spin ?? (kind === 'pinwheel' || kind === 'flower');
+
+// Most shapes fill a square. Two are wider than they are tall.
+const box = kind === 'half' ? '0 0 120 60' : kind === 'pill' ? '0 0 120 46' : '0 0 120 120';
+---
+
+<svg
+  class:list={['shape', { spins }, className]}
+  viewBox={box}
+  style={`--size: ${size}px; --turn: ${turn}deg`}
+  aria-hidden="true"
+  {...rest}
+>
+  {
+    kind === 'arch' && (
+      <>
+        <path class={`fill-${color}`} d="M0 120 V60 a60 60 0 0 1 120 0 V120 Z" />
+        <path
+          class={`line-${accent}`}
+          stroke-width="12"
+          stroke-linecap="round"
+          d="M36 98 V62 a24 24 0 0 1 48 0 V98"
+        />
+      </>
+    )
+  }
+  {
+    kind === 'ring' && (
+      <path
+        class={`fill-${color}`}
+        fill-rule="evenodd"
+        d="M60 0 a60 60 0 1 0 0 120 a60 60 0 1 0 0 -120 Z M60 36 a24 24 0 1 1 0 48 a24 24 0 1 1 0 -48 Z"
+      />
+    )
+  }
+  {
+    kind === 'flower' && (
+      <>
+        <circle class={`fill-${color}`} cx="34" cy="60" r="30" />
+        <circle class={`fill-${color}`} cx="86" cy="60" r="30" />
+        <circle class={`fill-${color}`} cx="60" cy="34" r="30" />
+        <circle class={`fill-${color}`} cx="60" cy="86" r="30" />
+        <circle class={`fill-${accent}`} cx="60" cy="60" r="14" />
+      </>
+    )
+  }
+  {kind === 'quarter' && <path class={`fill-${color}`} d="M0 120 a120 120 0 0 1 120 -120 V120 Z" />}
+  {kind === 'half' && <path class={`fill-${color}`} d="M0 60 a60 60 0 0 1 120 0 Z" />}
+  {kind === 'pill' && <rect class={`fill-${color}`} width="120" height="46" rx="23" />}
+  {
+    kind === 'dots' && (
+      <>
+        <rect class={`fill-${color}`} width="120" height="120" rx="14" />
+        <circle class={`fill-${accent}`} cx="18" cy="18" r="12" />
+        <circle class={`fill-${accent}`} cx="102" cy="18" r="12" />
+        <circle class={`fill-${accent}`} cx="18" cy="102" r="12" />
+        <circle class={`fill-${accent}`} cx="102" cy="102" r="12" />
+      </>
+    )
+  }
+  {
+    kind === 'pinwheel' && (
+      <g class={`fill-${color}`} transform="translate(60 60)">
+        <path d="M0 -56 a28 28 0 0 1 28 28 L0 0 Z" />
+        <path d="M56 0 a28 28 0 0 1 -28 28 L0 0 Z" />
+        <path d="M0 56 a28 28 0 0 1 -28 -28 L0 0 Z" />
+        <path d="M-56 0 a28 28 0 0 1 28 -28 L0 0 Z" />
+      </g>
+    )
+  }
+</svg>
+
+<style>
+  .shape {
+    /* "--s" is the width the shape is drawn at. Pages use it to say
+       how far a shape hangs over an edge, so that keeps working when
+       the shape gets smaller on a phone. */
+    --s: var(--size);
+    position: absolute;
+    width: var(--s);
+    height: auto;
+    transform: rotate(var(--turn));
+    transition: transform 0.5s;
+    /* A shape never gets in the way of a click on what it overlaps */
+    pointer-events: none;
+  }
+
+  /*
+    Spinning shapes: pinwheels and flowers. A spinning shape moves in two ways:
+
+    1. It turns as the page scrolls. "rotate" follows --scroll-turn,
+       which a small script in src/layouts/Base.astro keeps up to date.
+    2. It whirls half a turn when it is pointed at, or when the card or
+       row it sits on is. Pages turn a shape with
+       rotate(calc(var(--turn) + var(--hover-turn, 14deg))), so setting
+       --hover-turn here makes the turn a whirl for these shapes only.
+
+    With "reduce motion" turned on, neither happens.
+  */
+  .shape.spins {
+    --hover-turn: 180deg;
+    rotate: var(--scroll-turn, 0deg);
+    transition: transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .shape.spins:hover {
+    transform: rotate(calc(var(--turn) + 180deg));
+  }
+
+  /* A spinning shape that sits beside a heading or beside text covers
+     nothing you might click, so it can react to the pointer itself.
+     The others leave the pointer alone, so they never block a click. */
+  :global(.float) .shape.spins,
+  :global(.story) .shape.spins,
+  :global(.bubble) .shape.spins,
+  :global(.portrait) .shape.spins {
+    pointer-events: auto;
+  }
+
+  /* Smaller on a phone, where there is less room to hang over an edge */
+  @media (max-width: 700px) {
+    .shape {
+      --s: calc(var(--size) * 0.6);
+    }
+  }
+
+  @media print {
+    .shape {
+      display: none;
+    }
+  }
+</style>

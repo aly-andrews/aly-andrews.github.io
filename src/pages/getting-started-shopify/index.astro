@@ -1,0 +1,13 @@
+---
+// The opening page of the "Getting started on Shopify" manual. Its
+// words are in src/content/manual/welcome.md. It uses the same layout
+// as every other manual page, src/layouts/Manual.astro, so the menu of
+// sections sits on the left here too.
+import { getCollection } from 'astro:content';
+import Manual from '../../layouts/Manual.astro';
+
+const pages = (await getCollection('manual')).sort((a, b) => a.data.order - b.data.order);
+const opening = pages.find((page) => page.id === 'welcome')!;
+---
+
+<Manual page={opening} pages={pages} />

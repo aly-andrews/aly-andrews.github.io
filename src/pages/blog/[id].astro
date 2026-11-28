@@ -1,0 +1,252 @@
+---
+// The template for a single post. Astro builds one page from this
+// file for every Markdown file in src/content/writing/.
+import { getCollection, render } from 'astro:content';
+import { getImage } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import Shape from '../../components/Shape.astro';
+import WorkCard from '../../components/WorkCard.astro';
+import { formatDate } from '../../lib/dates';
+
+export async function getStaticPaths() {
+  const posts = (await getCollection('writing')).sort(
+    (a, b) => a.data.date.valueOf() - b.data.date.valueOf(),
+  );
+
+  return posts.map((post, index) => ({
+    params: { id: post.id },
+    props: {
+      post,
+      older: posts[index - 1],
+      newer: posts[index + 1],
+    },
+  }));
+}
+
+const { post, older, newer } = Astro.props;
+const { Content } = await render(post);
+
+// The projects this post is about: any project in src/content/work/
+// that lists this post under "posts".
+const projects = (await getCollection('work'))
+  .filter((project) => project.data.posts.some((listed) => listed.id === post.id))
+  .sort((a, b) => a.data.order - b.data.order);
+
+// The post's film cover, cropped to the size link previews expect,
+// so a shared link to this post shows its own photo.
+const share = post.data.cover
+  ? await getImage({ src: post.data.cover, width: 1200, height: 630, fit: 'cover', format: 'jpg' })
+  : undefined;
+---
+
+<Base
+  title={post.data.title}
+  description={post.data.description}
+  shareImage={share?.src}
+  trail={[{ label: 'Blog', href: '/blog/' }]}
+  eyebrow={formatDate(post.data.date)}
+  heading={post.data.title}
+>
+  {/* Two shapes that float beside the heading */}
+  <div class="float" slot="art">
+    <Shape kind="ring" color="cyan" size={128} class="one" />
+    <Shape kind="quarter" color="magenta" size={70} turn={90} class="two" />
+  </div>
+
+  <div class="story">
+    {/* Two shapes in the empty space beside the words */}
+    <Shape kind="flower" color="violet" accent="purple" size={112} class="beside one" />
+    <Shape kind="half" color="indigo" size={140} turn={-90} class="beside two" />
+    <article class="prose">
+      <Content />
+    </article>
+  </div>
+
+  {
+    projects.length > 0 && (
+      <section class="section">
+        <h2>The project behind this post</h2>
+        <ul class="projects">
+          {projects.map((project) => (
+            <li class="reveal">
+              <Shape kind="pill" color="orange" size={116} turn={-10} class="across-top" />
+              <WorkCard
+                title={project.data.title}
+                meta={`${project.data.org}, ${project.data.period}`}
+                summary={project.data.summary}
+                href={`/work/${project.id}/`}
+                image={project.data.cover ?? project.data.image}
+                imageAlt={project.data.cover ? '' : project.data.imageAlt}
+              />
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
+
+  <nav class="more" aria-label="More posts">
+    {/* A pinwheel on the corner of the cards. It shows on every screen size. */}
+    <Shape kind="pinwheel" color="green" size={64} class="corner" />
+    {
+      older && (
+        <a href={`/blog/${older.id}/`}>
+          <small>Previous</small>
+          <span>{older.data.title}</span>
+        </a>
+      )
+    }
+    {
+      newer && (
+        <a class="next" href={`/blog/${newer.id}/`}>
+          <small>Next</small>
+          <span>{newer.data.title}</span>
+        </a>
+      )
+    }
+  </nav>
+
+  <p class="back"><a href="/blog/">All posts</a></p>
+</Base>
+
+<style>
+  .prose {
+    padding-top: 56px;
+  }
+
+  /* The shapes beside the heading */
+  .float {
+    position: relative;
+  }
+
+  .float :global(.one) {
+    right: 24px;
+    top: 10px;
+  }
+
+  .float :global(.two) {
+    right: 236px;
+    top: 104px;
+  }
+
+  /* The two shapes beside the words, in the empty space on the right */
+  .story {
+    position: relative;
+  }
+
+  .story :global(.beside.one) {
+    right: 96px;
+    top: 240px;
+  }
+
+  .story :global(.beside.two) {
+    right: 40px;
+    top: 58%;
+  }
+
+  /* The project this post is about: one card, with a shape across its top edge */
+  .projects {
+    display: grid;
+    gap: 40px;
+    max-width: 460px;
+  }
+
+  .projects > li {
+    position: relative;
+    z-index: 0;
+  }
+
+  .projects :global(.across-top) {
+    right: 48px;
+    top: calc(var(--s) * -0.2);
+    z-index: 2;
+  }
+
+  .projects > li:hover :global(.shape) {
+    transform: rotate(calc(var(--turn) + var(--hover-turn, 14deg)));
+  }
+
+  /* Not enough empty space beside the words for shapes */
+  @media (max-width: 1060px) {
+    .story :global(.beside) {
+      display: none;
+    }
+  }
+
+  @media (max-width: 900px) {
+    .float {
+      display: none;
+    }
+  }
+
+  .more {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    max-width: 720px;
+    margin-top: 80px;
+  }
+
+  /* The pinwheel on the corner of the Previous and Next cards. It
+     whirls when the cards are pointed at. */
+  .more :global(.corner) {
+    right: -20px;
+    top: -26px;
+    z-index: 1;
+  }
+
+  .more:hover :global(.corner) {
+    transform: rotate(calc(var(--turn) + var(--hover-turn, 14deg)));
+  }
+
+  .more a {
+    display: block;
+    padding: 20px 24px;
+    border-radius: 16px;
+    background: var(--card);
+    box-shadow: var(--shadow);
+    transition: background 0.2s;
+  }
+
+  .more a:hover {
+    background: var(--lavender);
+  }
+
+  .more .next {
+    grid-column: 2;
+    text-align: right;
+  }
+
+  .more small {
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--accent);
+  }
+
+  .more span {
+    font-weight: 500;
+  }
+
+  .back {
+    margin-top: 28px;
+  }
+
+  .back a {
+    color: var(--accent);
+    font-weight: 500;
+    border-bottom: 2px solid var(--accent);
+  }
+
+  @media (max-width: 600px) {
+    .more {
+      grid-template-columns: 1fr;
+    }
+
+    .more .next {
+      grid-column: 1;
+      text-align: left;
+    }
+  }
+</style>

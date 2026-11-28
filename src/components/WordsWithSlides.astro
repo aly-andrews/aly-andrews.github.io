@@ -1,0 +1,20 @@
+---
+// A project's words, with the case study slides shown inside them.
+//
+// The slides appear where the project's Markdown file has the line
+// named in src/lib/slides.ts. The project page hands this component
+// two things: the finished words, and the slides. It cuts the words in
+// two at that line and puts the slides between the two halves.
+//
+// The slides are wider than a column of text, so they cannot simply sit
+// inside it. That is why the words become two columns, one above the
+// slides and one below.
+import { slidesLinePattern, withoutNotes } from '../lib/slides';
+
+const words = withoutNotes(await Astro.slots.render('default'));
+const [before, after = ''] = words.split(slidesLinePattern);
+---
+
+<article class="prose words start" set:html={before} />
+<slot name="slides" />
+{after.trim() && <article class="prose words" set:html={after} />}

@@ -1,0 +1,171 @@
+---
+// One project card: a picture of the work, then the words.
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import Placeholder from './Placeholder.astro';
+
+interface Props {
+  title: string;
+  /** Where and when, for example "Netomi, 2026". */
+  meta: string;
+  summary: string;
+  href: string;
+  /** A picture of the work. Without one the card shows an empty picture slot. */
+  image?: ImageMetadata;
+  /** What the picture shows, for people who cannot see it. */
+  imageAlt?: string;
+  /** Small labels under the summary, for example the project's types. */
+  tags?: readonly string[];
+  /** Lays the card out wide, with the words beside the picture. For the lead project. */
+  wide?: boolean;
+}
+
+const { title, meta, summary, href, image, imageAlt = '', tags = [], wide = false } = Astro.props;
+---
+
+<a class:list={['card', { wide }]} href={href}>
+  <div class="picture">
+    {
+      image ? (
+        <Image
+          src={image}
+          alt={imageAlt}
+          widths={[480, 800, 1200]}
+          sizes="(max-width: 860px) 100vw, 560px"
+        />
+      ) : (
+        <Placeholder label="Image to come" />
+      )
+    }
+  </div>
+  <div class="words">
+    <small>{meta}</small>
+    <h3>{title}</h3>
+    <p>{summary}</p>
+    {
+      tags.length > 0 && (
+        <ul class="tags">
+          {tags.map((tag) => (
+            <li>{tag}</li>
+          ))}
+        </ul>
+      )
+    }
+  </div>
+</a>
+
+<style>
+  .card {
+    display: block;
+    height: 100%;
+    overflow: hidden;
+    border-radius: var(--radius);
+    background: var(--card);
+    box-shadow: var(--shadow);
+    transition: transform 0.25s, box-shadow 0.25s;
+  }
+
+  .card:hover {
+    transform: translateY(-6px);
+    box-shadow: var(--shadow-lift);
+  }
+
+  /* The picture fills the top of the card, cropped to one shape */
+  .picture {
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    background: var(--soft);
+  }
+
+  .picture img,
+  .picture :global(.placeholder) {
+    width: 100%;
+    height: 100%;
+    border-radius: 0;
+  }
+
+  .picture img {
+    object-fit: cover;
+    transition: transform 0.5s;
+  }
+
+  /* The picture moves a little closer when the card is pointed at */
+  .card:hover .picture img {
+    transform: scale(1.04);
+  }
+
+  .words {
+    padding: 24px 26px 28px;
+  }
+
+  small {
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--accent);
+  }
+
+  h3 {
+    margin: 6px 0 8px;
+    font-size: 21px;
+    letter-spacing: -0.01em;
+  }
+
+  p {
+    font-size: 15px;
+    line-height: 1.55;
+    color: var(--muted);
+  }
+
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 16px;
+  }
+
+  .tags li {
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: var(--soft);
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ink-soft);
+  }
+
+  /* The wide card: words on the left, a larger picture on the right */
+  @media (min-width: 861px) {
+    .card.wide {
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+      align-items: stretch;
+    }
+
+    .card.wide .picture {
+      position: relative;
+      order: 2;
+      aspect-ratio: auto;
+      min-height: 360px;
+    }
+
+    .card.wide .picture img,
+    .card.wide .picture :global(.placeholder) {
+      position: absolute;
+      inset: 0;
+    }
+
+    .card.wide .words {
+      align-self: center;
+      padding: 40px 44px;
+    }
+
+    .card.wide h3 {
+      font-size: 30px;
+      letter-spacing: -0.02em;
+    }
+
+    .card.wide p {
+      font-size: 17px;
+    }
+  }
+</style>

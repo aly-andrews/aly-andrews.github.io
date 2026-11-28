@@ -1,68 +1,27 @@
-# Aly Andrews - Portfolio Site
+# Aly Andrews personal site
 
-Personal portfolio website showcasing my work in technical writing, content creation and video production.
+My portfolio site. Built with Claude Code and Astro, published with GitHub Pages.
 
-**Live site:** https://aly-andrews.github.io
+## Run it locally
 
-## Tech Stack
+You need [Node](https://nodejs.org) installed.
 
-- **Jekyll** - Static site generator
-- **GitHub Pages** - Hosting
-- **Netlify** - PR preview deployments
-
-## Project Structure
-
-```
-aly-andrews.github.io/
-├── pages/              # All site pages
-│   ├── how-i-work.md  # "How I work" page (nav: /about)
-│   ├── work.md        # Portfolio/work samples
-│   ├── experience.md  # Professional experience & resume
-│   ├── contact.md     # Contact information
-│   └── love-letter.md # AI & technical writing philosophy
-├── assets/            # Static assets
-│   ├── css/          # Stylesheets
-│   ├── js/           # JavaScript files
-│   ├── images/       # Images & graphics
-│   └── videos/       # Video files
-├── _layouts/          # Jekyll layouts
-├── cursor-workflows/  # Cursor IDE workflow commands
-├── docs/             # Documentation & guides
-├── script/           # Build & deployment scripts
-└── index.md          # Homepage
-```
-
-## Local Development
-
-### Prerequisites
-- Ruby 3.2+
-- Bundler
-
-### Setup
 ```bash
-bundle install
-bundle exec jekyll serve
+npm install
 ```
 
-Site will be available at `http://localhost:4000`
+```bash
+npm run dev
+```
 
-## Deployment
+Then open http://localhost:4321.
 
-- **Production:** Automatically deploys from `main` branch to GitHub Pages
-- **PR Previews:** Netlify automatically builds deploy previews for all pull requests
+## How it is organized
 
-## Navigation Structure
-
-- **Home** → `/` (index.md)
-- **How I work** → `/about` (pages/how-i-work.md)
-- **Portfolio** → `/portfolio` (pages/work.md)
-- **Resume** → `/resume` (pages/experience.md)
-- **Contact** → `/contact` (pages/contact.md)
-
-## Contributing
-
-This is a personal portfolio site. For major changes, please open an issue first.
-
-## License
-
-© 2026 Aly Andrews. All rights reserved.
+| Path | What it holds |
+|---|---|
+| `src/pages/` | One file per page |
+| `src/layouts/` | The frame every page shares |
+| `src/components/` | Reusable pieces such as the menu and the project cards |
+| `src/styles/` | Site-wide styles and design variables |
+| `public/` | Images and other files served as they are |

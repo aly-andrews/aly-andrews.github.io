@@ -1,0 +1,174 @@
+---
+// A row of headline numbers, each on its own block of colour.
+//
+// A number can count up the first time it comes on screen. Give it a
+// "count" and the page shows the count, then settles on "value".
+// Without a count, the value simply shows.
+interface Stat {
+  /** What the block shows once it settles, for example "95%". */
+  value: string;
+  label: string;
+  count?: {
+    /** Where the count starts. Leave out to start at 0. */
+    from?: number;
+    /** Where it ends. */
+    to: number;
+    /** Text after the number while it counts, for example "%" or " days". */
+    suffix?: string;
+    /** Text after the number when it is exactly 1, for example " day". */
+    one?: string;
+  };
+  /**
+   * For a value that is not a number: what to flick through before it
+   * settles, for example ["C+", "B-", "B", "B+", "A-"].
+   */
+  steps?: string[];
+}
+
+interface Props {
+  stats: Stat[];
+}
+
+const { stats } = Astro.props;
+---
+
+<ul class="stats">
+  {
+    stats.map((stat) => (
+      <li class="reveal">
+        <strong
+          data-count-to={stat.count?.to}
+          data-count-from={stat.count?.from}
+          data-count-suffix={stat.count?.suffix}
+          data-count-one={stat.count?.one}
+          data-count-steps={stat.steps?.join('|')}
+        >
+          {stat.value}
+        </strong>
+        <span>{stat.label}</span>
+      </li>
+    ))
+  }
+</ul>
+
+<script>
+  // Counts a number up (or down) the first time it comes on screen.
+  const numbers = new Set(
+    document.querySelectorAll<HTMLElement>('[data-count-to], [data-count-steps]'),
+  );
+  const stillPage = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // For a value that is not a number: flick through its steps, slowing
+  // down towards the end, then settle.
+  function flick(element: HTMLElement) {
+    const settled = element.textContent ?? '';
+    const steps = (element.dataset.countSteps ?? '').split('|');
+    const length = 1300; // milliseconds, the same as the numbers
+    steps.forEach((step, index) => {
+      const eased = 1 - Math.pow(1 - index / steps.length, 2);
+      window.setTimeout(() => (element.textContent = step), length * eased);
+    });
+    window.setTimeout(() => (element.textContent = settled), length);
+  }
+
+  function count(element: HTMLElement) {
+    if (element.dataset.countSteps) return flick(element);
+    const settled = element.textContent ?? '';
+    const from = Number(element.dataset.countFrom ?? 0);
+    const to = Number(element.dataset.countTo);
+    const suffix = element.dataset.countSuffix ?? '';
+    const one = element.dataset.countOne ?? suffix;
+    const length = 1300; // milliseconds
+    let start: number | undefined;
+
+    function step(time: number) {
+      start ??= time;
+      const progress = Math.min(1, (time - start) / length);
+      // Fast at first, then slowing to a stop.
+      const eased = 1 - Math.pow(1 - progress, 3);
+      const value = Math.round(from + (to - from) * eased);
+      element.textContent = value.toLocaleString('en-CA') + (value === 1 ? one : suffix);
+      if (progress < 1) {
+        requestAnimationFrame(step);
+      } else {
+        element.textContent = settled;
+      }
+    }
+
+    requestAnimationFrame(step);
+  }
+
+  function countVisible() {
+    numbers.forEach((element) => {
+      const box = element.getBoundingClientRect();
+      const onScreen = box.height > 0 && box.top < window.innerHeight * 0.9 && box.bottom > 0;
+      if (onScreen) {
+        numbers.delete(element);
+        count(element);
+      }
+    });
+  }
+
+  if (!stillPage && numbers.size > 0) {
+    window.addEventListener('scroll', countVisible, { passive: true });
+    window.addEventListener('resize', countVisible);
+    countVisible();
+  }
+</script>
+
+<style>
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 16px;
+    margin-top: 72px;
+  }
+
+  li {
+    padding: 22px 22px 24px;
+    border-radius: var(--radius);
+  }
+
+  /* The four soft colours, in turn */
+  li:nth-child(4n + 1) {
+    background: var(--lavender);
+  }
+
+  li:nth-child(4n + 2) {
+    background: var(--lime);
+  }
+
+  li:nth-child(4n + 3) {
+    background: var(--sky);
+  }
+
+  li:nth-child(4n + 4) {
+    background: var(--blush);
+  }
+
+  strong {
+    display: block;
+    font-size: 32px;
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: -0.03em;
+    color: var(--accent);
+    /* Keeps the block the same width while the number changes */
+    font-variant-numeric: tabular-nums;
+  }
+
+  span {
+    display: block;
+    margin-top: 6px;
+    font-size: 14px;
+    line-height: 1.4;
+    color: var(--ink-soft);
+  }
+
+  @media print {
+    li {
+      padding: 0;
+      background: none !important;
+    }
+  }
+</style>

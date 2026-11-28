@@ -1,0 +1,114 @@
+---
+// One post as a grey row that turns lime when pointed at: a picture,
+// the date, the title and one sentence. Used on the Writing page and
+// at the end of a project page, so a post looks the same in both.
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import Placeholder from './Placeholder.astro';
+import { formatDate } from '../lib/dates';
+
+interface Props {
+  post: CollectionEntry<'writing'>;
+  /** The heading level of the title. Use "h3" when the row sits under a level 2 heading. */
+  level?: 'h2' | 'h3';
+}
+
+const { post, level = 'h2' } = Astro.props;
+const Title = level;
+---
+
+<a class="row" href={`/blog/${post.id}/`}>
+  <div class="thumb">
+    {
+      post.data.cover ? (
+        <Image src={post.data.cover} alt="" widths={[300, 600]} sizes="260px" />
+      ) : (
+        <Placeholder label="Image to come" />
+      )
+    }
+  </div>
+  <div class="words">
+    <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
+    <Title class="title">{post.data.title}</Title>
+    <p>{post.data.description}</p>
+  </div>
+</a>
+
+<style>
+  .row {
+    display: grid;
+    grid-template-columns: 260px minmax(0, 1fr);
+    gap: 36px;
+    align-items: center;
+    padding: 18px;
+    border-radius: var(--radius);
+    background: var(--soft);
+    transition: background 0.2s;
+  }
+
+  .row:hover {
+    background: var(--lime);
+  }
+
+  .thumb {
+    aspect-ratio: 3 / 2;
+    overflow: hidden;
+    border-radius: 14px;
+    background: var(--card);
+  }
+
+  .thumb img,
+  .thumb :global(.placeholder) {
+    width: 100%;
+    height: 100%;
+    border-radius: 0;
+  }
+
+  .thumb :global(.placeholder) {
+    background: var(--card);
+  }
+
+  .thumb img {
+    object-fit: cover;
+    transition: transform 0.5s;
+  }
+
+  .row:hover .thumb img {
+    transform: scale(1.04);
+  }
+
+  .words {
+    padding-right: 18px;
+  }
+
+  time {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--accent);
+  }
+
+  .title {
+    margin: 6px 0 8px;
+    font-size: 24px;
+    letter-spacing: -0.015em;
+  }
+
+  p {
+    max-width: 34em;
+    font-size: 16px;
+    line-height: 1.55;
+    color: var(--ink-soft);
+  }
+
+  /* A phone: the picture sits above the words */
+  @media (max-width: 700px) {
+    .row {
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+
+    .words {
+      padding: 0 8px 10px;
+    }
+  }
+</style>

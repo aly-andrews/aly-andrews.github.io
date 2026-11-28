@@ -1,0 +1,675 @@
+---
+// The template for a single project. Astro builds one page from this
+// file for every Markdown file in src/content/work/.
+//
+// A project page is built from parts, always in this order, and shows
+// only the parts the project has:
+//
+//   1. the numbers
+//   2. the videos
+//   3. the words written in the project file
+//   4. the manual
+//   5. the case study slides
+//   6. the documents
+//   7. the posts about the project
+//
+// One exception to the order: the case study slides can sit inside the
+// words (part 3) and not after them. They do when the project file has
+// the line named in src/lib/slides.ts, and they show where that line is.
+//
+// A row of buttons under the heading jumps to each part.
+import { getCollection, getEntries, render } from 'astro:content';
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import CaseStudyDeck from '../../components/CaseStudyDeck.astro';
+import DocumentCard from '../../components/DocumentCard.astro';
+import PostRow from '../../components/PostRow.astro';
+import Shape from '../../components/Shape.astro';
+import StatStrip from '../../components/StatStrip.astro';
+import VideoEmbed from '../../components/VideoEmbed.astro';
+import WordsWithSlides from '../../components/WordsWithSlides.astro';
+import manualCover from '../../assets/manual/welcome.png';
+import { manualHome, manualSummary } from '../../lib/manual';
+import { slidesLine, withoutNotes } from '../../lib/slides';
+
+export async function getStaticPaths() {
+  const projects = (await getCollection('work')).sort((a, b) => a.data.order - b.data.order);
+
+  return projects.map((project, index) => ({
+    params: { id: project.id },
+    props: {
+      project,
+      // After the last project, loop back to the first.
+      next: projects[index + 1] ?? projects[0],
+    },
+  }));
+}
+
+const { project, next } = Astro.props;
+const { Content, headings } = await render(project);
+const { title, org, period, summary, stats, videos, links, videosTitle, videosNote, manual, deck, documents } =
+  project.data;
+
+// The main headings in the project's own words. A project with none
+// has only a short note, which sits under the page heading instead of
+// in a part of its own.
+const chapters = headings.filter((heading) => heading.depth === 2);
+const isNote = chapters.length === 0;
+
+// The manual's pages, for the list on its card.
+const manualPages = manual
+  ? (await getCollection('manual')).sort((a, b) => a.data.order - b.data.order)
+  : [];
+const manualTitle = manualPages.find((page) => page.id === 'welcome')?.data.title;
+const manualSections = manualPages.filter((page) => page.id !== 'welcome');
+
+// The posts about this project, newest first.
+const posts = (await getEntries(project.data.posts)).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
+);
+
+// Do the case study slides sit inside the words? They do when the
+// project file has the line that says where. "chaptersBeforeSlides"
+// counts the main headings above that line, so the slides' button can
+// take its place in the row.
+const body = withoutNotes(project.body ?? '');
+const slidesAt = deck ? body.indexOf(slidesLine) : -1;
+const slidesInWords = slidesAt !== -1;
+const chaptersBeforeSlides = slidesInWords
+  ? (body.slice(0, slidesAt).match(/^## /gm) ?? []).length
+  : 0;
+const slidesButton = { id: 'case-study', label: 'The case study' };
+
+// The buttons under the heading. Each jumps to a part of the page, and
+// they run in the order the parts appear.
+const parts: { id: string; label: string }[] = [];
+if (videos.length > 0) parts.push({ id: 'videos', label: videosTitle ?? 'Videos' });
+if (slidesInWords && chaptersBeforeSlides === 0) parts.push(slidesButton);
+chapters.forEach((chapter, index) => {
+  parts.push({ id: chapter.slug, label: chapter.text });
+  if (slidesInWords && index === chaptersBeforeSlides - 1) parts.push(slidesButton);
+});
+if (manual) parts.push({ id: 'manual', label: 'The manual' });
+if (deck && !slidesInWords) parts.push(slidesButton);
+if (documents.length > 0) parts.push({ id: 'documents', label: 'The documents' });
+---
+
+<Base
+  title={title}
+  description={summary}
+  trail={[{ label: 'Work', href: '/work/' }]}
+  eyebrow={`${org}, ${period}`}
+  heading={title}
+  intro={summary}
+>
+  {/* Two shapes that float beside the heading */}
+  <div class="float" slot="art">
+    <Shape kind="half" color="cyan" size={170} turn={-18} class="one" />
+    <Shape kind="flower" color="magenta" size={78} class="two" />
+  </div>
+
+  {
+    isNote && (
+      <article class="prose about">
+        <Content />
+      </article>
+    )
+  }
+
+  {stats.length > 0 && <StatStrip stats={stats} />}
+
+  {
+    parts.length > 1 && (
+      <nav class="jump" aria-label="In this project">
+        <span>In this project</span>
+        <ul>
+          {parts.map((part) => (
+            <li>
+              <a href={`#${part.id}`}>{part.label}</a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    )
+  }
+
+  {
+    videos.length > 0 && (
+      <section class="section" id="videos">
+        <h2>{videosTitle ?? 'Videos'}</h2>
+        {videosNote && <p class="lead">{videosNote}</p>}
+        <div class:list={['videos', 'spot', 'reveal', { single: videos.length === 1 }]}>
+          <Shape kind="ring" color="orange" size={120} class="under-bottom-right" />
+          {videos.map((video) => (
+            <VideoEmbed {...video} />
+          ))}
+        </div>
+      </section>
+    )
+  }
+
+  {
+    !isNote && (
+      <section class="section story">
+        {/* Two shapes in the empty space beside the words */}
+        <Shape kind="arch" color="indigo" size={132} class="beside one" />
+        <Shape kind="pinwheel" color="green" size={96} class="beside two" />
+        {slidesInWords ? (
+          <WordsWithSlides>
+            <Content />
+            {/* The case study slides, inside the words. A level 3 heading,
+                because they sit under one of the project's main headings. */}
+            <div class="slides" id="case-study" slot="slides">
+              <h3>The case study</h3>
+              {/* The deck is the pitch, not the build. Say so plainly. */}
+              <p class="lead">
+                This is the deck I presented before I was hired. It shows the workflow I proposed,
+                not the one I built.
+              </p>
+              <div class="spot">
+                <Shape kind="quarter" color="lime" size={120} class="under-top-right" />
+                <CaseStudyDeck level="h4" />
+              </div>
+            </div>
+          </WordsWithSlides>
+        ) : (
+          <article class="prose words start">
+            <Content />
+          </article>
+        )}
+      </section>
+    )
+  }
+
+  {
+    manual && (
+      <section class="section" id="manual">
+        <h2>The manual</h2>
+        <div class="spot reveal">
+          <Shape kind="pill" color="green" size={128} turn={-8} class="across-top" />
+          <div class="manual-card">
+            <div class="words">
+              <small>{manualPages.length} pages</small>
+              <h3>{manualTitle}</h3>
+              <p>{manualSummary}</p>
+              <ol class="chapters">
+                {manualSections.map((page) => (
+                  <li>
+                    <a href={`${manualHome}${page.id}/`}>{page.data.title}</a>
+                  </li>
+                ))}
+              </ol>
+              <a class="button" href={manualHome}>
+                Open the manual
+              </a>
+            </div>
+            <a class="picture" href={manualHome} tabindex="-1" aria-hidden="true">
+              <Image
+                src={manualCover}
+                alt=""
+                widths={[480, 800, 1200]}
+                sizes="(max-width: 860px) 100vw, 560px"
+              />
+            </a>
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  {
+    deck && !slidesInWords && (
+      <section class="section" id="case-study">
+        <h2>The case study</h2>
+        {/* The deck is the pitch, not the build. Say so plainly. */}
+        <p class="lead">
+          This is the deck I presented before I was hired. It shows the workflow I proposed, not the
+          one I built.
+        </p>
+        <div class="spot">
+          <Shape kind="quarter" color="lime" size={120} class="under-top-right" />
+          <CaseStudyDeck />
+        </div>
+      </section>
+    )
+  }
+
+  {
+    documents.length > 0 && (
+      <section class="section" id="documents">
+        <h2>The documents</h2>
+        <ul class="documents">
+          {documents.map((document, index) => (
+            <li class="spot reveal">
+              {index === documents.length - 1 && (
+                <Shape kind="dots" color="violet" accent="purple" size={96} class="over-top-right" />
+              )}
+              <DocumentCard {...document} />
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
+
+  {
+    links.length > 0 && (
+      <ul class="links">
+        {links.map((link) => (
+          <li>
+            <a class="button" href={link.href}>
+              {link.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    )
+  }
+
+  {
+    posts.length > 0 && (
+      <section class="section" id="writing">
+        <h2>Blog posts about this project</h2>
+        <ul class="posts">
+          {posts.map((post, index) => (
+            <li class="spot reveal">
+              {index === 0 && <Shape kind="pill" color="orange" size={124} class="over-top-right-flat" />}
+              <PostRow post={post} level="h3" />
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
+
+  <nav class="more" aria-label="More work">
+    {/* A pinwheel on the corner of the card. It shows on every screen size. */}
+    <Shape kind="pinwheel" color="magenta" size={64} class="corner" />
+    <a href={`/work/${next.id}/`}>
+      <small>Next project</small>
+      <span>{next.data.title}</span>
+    </a>
+  </nav>
+
+  <p class="back">
+    <a href="/work/">All work</a>
+  </p>
+</Base>
+
+<style>
+  /* The shapes beside the heading */
+  .float {
+    position: relative;
+  }
+
+  .float :global(.one) {
+    right: 10px;
+    top: 26px;
+  }
+
+  .float :global(.two) {
+    right: 214px;
+    top: 118px;
+  }
+
+  /* A few opening paragraphs under the heading, for a project whose
+     words have no chapters of their own */
+  .prose.about {
+    padding-top: 36px;
+    font-size: 17px;
+  }
+
+  /* "In this project": grey pills that turn lime when pointed at.
+     Each jumps to a part of the page. */
+  .jump {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 16px;
+    padding-top: 44px;
+  }
+
+  .jump span {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--muted);
+  }
+
+  .jump ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .jump a {
+    display: block;
+    padding: 9px 18px;
+    border-radius: 999px;
+    background: var(--soft);
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--ink-soft);
+    transition: background 0.2s, color 0.2s;
+  }
+
+  .jump a:hover {
+    background: var(--lime);
+    color: var(--ink);
+  }
+
+  /* A sentence or two under a part's heading */
+  .lead {
+    max-width: 720px;
+    margin: -12px 0 36px;
+    font-size: 18px;
+    line-height: 1.75;
+    color: var(--ink-soft);
+  }
+
+  /* The videos: one large, or two side by side */
+  .videos {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 32px;
+  }
+
+  .videos.single {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 860px;
+  }
+
+  /* The project's own words. The first heading needs no gap above it,
+     and a heading you jump to stops a little below the top of the window. */
+  .story {
+    position: relative;
+  }
+
+  .story :global(.words.start > :first-child) {
+    margin-top: 0;
+  }
+
+  .story :global(.words h2) {
+    scroll-margin-top: 40px;
+  }
+
+  /* The case study slides, when they sit inside the words: a smaller
+     heading and a sentence, then the slides at the full width of the
+     page, with room above and below */
+  .slides {
+    margin: 64px 0 96px;
+    scroll-margin-top: 40px;
+  }
+
+  .slides h3 {
+    margin-bottom: 12px;
+    font-size: 21px;
+  }
+
+  .slides .lead {
+    margin: 0 0 36px;
+  }
+
+  /* The two shapes beside the words, in the empty space on the right */
+  .story :global(.beside.one) {
+    right: 84px;
+    top: 260px;
+  }
+
+  .story :global(.beside.two) {
+    right: 190px;
+    top: 62%;
+  }
+
+  /*
+    Loose shapes. A "spot" is anything a shape hangs off. "over" shapes
+    sit on top of it, "under" shapes tuck behind it. "--s" is the width
+    of the shape.
+  */
+  .spot {
+    position: relative;
+    z-index: 0;
+  }
+
+  .spot :global(.shape) {
+    z-index: 2;
+  }
+
+  .spot :global(.under-bottom-right) {
+    right: calc(var(--s) * -0.36);
+    bottom: calc(var(--s) * -0.1);
+    z-index: -1;
+  }
+
+  /* Rises from behind the top edge, towards the right */
+  .spot :global(.under-top-right) {
+    right: 56px;
+    top: calc(var(--s) * -0.55);
+    z-index: -1;
+  }
+
+  /* Lies across the top edge, towards the right, clear of the words */
+  .spot :global(.across-top) {
+    right: 72px;
+    top: calc(var(--s) * -0.2);
+  }
+
+  .spot :global(.over-top-right) {
+    right: calc(var(--s) * -0.38);
+    top: calc(var(--s) * -0.38);
+  }
+
+  .spot :global(.over-top-right-flat) {
+    right: calc(var(--s) * -0.3);
+    top: calc(var(--s) * -0.16);
+  }
+
+  /* A shape turns a little when its part is pointed at */
+  .spot:hover :global(.shape) {
+    transform: rotate(calc(var(--turn) + var(--hover-turn, 14deg)));
+  }
+
+  /* The manual: words on the left, its cover on the right */
+  .manual-card {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    overflow: hidden;
+    border-radius: var(--radius);
+    background: var(--card);
+    box-shadow: var(--shadow);
+  }
+
+  .manual-card .words {
+    align-self: center;
+    padding: 40px 44px;
+  }
+
+  .manual-card small {
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--accent);
+  }
+
+  .manual-card h3 {
+    margin: 6px 0 10px;
+    font-size: 28px;
+  }
+
+  .manual-card p {
+    font-size: 17px;
+    color: var(--muted);
+  }
+
+  /* The manual's pages, each a small grey pill */
+  .chapters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 22px 0 28px;
+    padding: 0;
+    list-style: none;
+  }
+
+  .chapters a {
+    display: block;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: var(--soft);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink-soft);
+    transition: background 0.2s, color 0.2s;
+  }
+
+  .chapters a:hover {
+    background: var(--lime);
+    color: var(--ink);
+  }
+
+  .manual-card .picture {
+    position: relative;
+    min-height: 380px;
+    overflow: hidden;
+    background: var(--soft);
+  }
+
+  .manual-card .picture img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: left top;
+    transition: transform 0.5s;
+  }
+
+  .manual-card:hover .picture img {
+    transform: scale(1.04);
+  }
+
+  /* The documents, two to a row */
+  .documents {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 56px;
+    max-width: 860px;
+  }
+
+  /* The posts about the project, as rows with room between them */
+  .posts {
+    display: grid;
+    gap: 40px;
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 32px;
+  }
+
+  .more {
+    position: relative;
+    max-width: 720px;
+    margin-top: 96px;
+  }
+
+  /* The pinwheel on the corner of the "Next project" card. It whirls
+     when the card is pointed at. */
+  .more :global(.corner) {
+    right: -20px;
+    top: -26px;
+    z-index: 1;
+  }
+
+  .more:hover :global(.corner) {
+    transform: rotate(calc(var(--turn) + var(--hover-turn, 14deg)));
+  }
+
+  .more a {
+    display: block;
+    padding: 20px 24px;
+    border-radius: 16px;
+    background: var(--card);
+    box-shadow: var(--shadow);
+    transition: background 0.2s;
+  }
+
+  .more a:hover {
+    background: var(--lavender);
+  }
+
+  .more small {
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--accent);
+  }
+
+  .more span {
+    font-weight: 500;
+  }
+
+  .back {
+    margin-top: 28px;
+  }
+
+  .back a {
+    color: var(--accent);
+    font-weight: 500;
+    border-bottom: 2px solid var(--accent);
+  }
+
+  /* Not enough empty space beside the words for shapes */
+  @media (max-width: 1060px) {
+    .story :global(.beside) {
+      display: none;
+    }
+  }
+
+  @media (max-width: 900px) {
+    .float {
+      display: none;
+    }
+  }
+
+  @media (max-width: 860px) {
+    .manual-card {
+      grid-template-columns: 1fr;
+    }
+
+    .manual-card .words {
+      padding: 28px 26px 30px;
+    }
+
+    .manual-card .picture {
+      order: -1;
+      min-height: 0;
+      aspect-ratio: 16 / 9;
+    }
+
+    /* Less room beside the page, so shapes hang over by less */
+    .spot :global(.across-top) {
+      right: 28px;
+    }
+
+    .spot :global(.over-top-right),
+    .spot :global(.over-top-right-flat),
+    .spot :global(.under-bottom-right) {
+      right: calc(var(--s) * -0.18);
+    }
+  }
+
+  @media (max-width: 760px) {
+    .videos {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .documents {
+      grid-template-columns: 1fr;
+      gap: 40px;
+    }
+  }
+</style>

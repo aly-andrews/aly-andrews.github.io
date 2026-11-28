@@ -1,0 +1,61 @@
+---
+// The footer. Contact details live here instead of on their own page.
+const links = [
+  { href: 'https://www.linkedin.com/in/alysaandrews/', label: 'LinkedIn' },
+  { href: 'https://github.com/aly-andrews', label: 'GitHub' },
+  { href: 'mailto:hello.alyanne@gmail.com', label: 'Email' },
+];
+---
+
+<footer class="footer">
+  <div class="wrap">
+    <ul>
+      {
+        links.map((link) => (
+          <li>
+            {/* A link that leaves the site opens in a new tab. Email does not. */}
+            {link.href.startsWith('http') ? (
+              <a href={link.href} target="_blank" rel="noopener">
+                {link.label}
+              </a>
+            ) : (
+              <a href={link.href}>{link.label}</a>
+            )}
+          </li>
+        ))
+      }
+    </ul>
+    <p>Built with Claude Code, Astro and GitHub Pages</p>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    margin-top: 96px;
+    padding: 34px 0;
+    background: var(--ink);
+    color: rgba(255, 255, 255, 0.85);
+    font-size: 14px;
+  }
+
+  .wrap {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 12px 24px;
+  }
+
+  ul {
+    display: flex;
+    gap: 22px;
+  }
+
+  a {
+    border-bottom: 1px solid currentColor;
+    transition: color 0.2s;
+  }
+
+  a:hover {
+    color: var(--lime);
+  }
+</style>

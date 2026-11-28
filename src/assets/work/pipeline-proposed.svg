@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" width="1600" height="1000" font-family="Inter, -apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif">
+  <defs>
+    <filter id="lift" x="-10%" y="-10%" width="120%" height="140%">
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#111114" flood-opacity="0.14" />
+    </filter>
+    <marker id="arrow" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1 1 L11 6 L1 11 Z" fill="#111114" />
+    </marker>
+    <marker id="arrow-soft" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1 1 L11 6 L1 11 Z" fill="#4d49fc" />
+    </marker>
+  </defs>
+
+  <rect width="1600" height="1000" fill="#f3f3f6" />
+
+  <path d="M1600 0 V150 a150 150 0 0 1 -150 -150 Z" fill="#e4ff97" />
+  <g transform="translate(118 878)" fill="#8b4dff">
+    <path d="M0 -46 a23 23 0 0 1 23 23 L0 0 Z" />
+    <path d="M46 0 a23 23 0 0 1 -23 23 L0 0 Z" />
+    <path d="M0 46 a23 23 0 0 1 -23 -23 L0 0 Z" />
+    <path d="M-46 0 a23 23 0 0 1 23 -23 L0 0 Z" />
+  </g>
+
+  <g transform="translate(128 80) scale(0.84)">
+
+  <g stroke="#111114" stroke-width="5" fill="none" marker-end="url(#arrow)">
+    <path d="M340 310 H384" />
+    <path d="M630 310 H674" />
+    <path d="M920 310 H964" />
+    <path d="M1210 310 H1254" />
+    <path d="M1380 392 V602" />
+    <path d="M1260 690 H1216" />
+    <path d="M970 690 H926" />
+    <path d="M680 690 H636" />
+  </g>
+
+  <path d="M390 690 H220 V398" stroke="#4d49fc" stroke-width="5" stroke-dasharray="4 12" stroke-linecap="round" fill="none" marker-end="url(#arrow-soft)" />
+  <text x="250" y="560" font-size="24" font-weight="600" fill="#4d49fc">Next weekly</text>
+  <text x="250" y="590" font-size="24" font-weight="600" fill="#4d49fc">cycle</text>
+
+  <g filter="url(#lift)">
+    <rect x="100" y="230" width="240" height="160" rx="26" fill="#ffd6f6" />
+    <rect x="390" y="230" width="240" height="160" rx="26" fill="#d9f4ff" />
+    <rect x="680" y="230" width="240" height="160" rx="26" fill="#ffffff" />
+    <rect x="970" y="230" width="240" height="160" rx="26" fill="#ffffff" />
+    <rect x="1260" y="230" width="240" height="160" rx="26" fill="#ffffff" />
+    <rect x="1260" y="610" width="240" height="160" rx="26" fill="#ffffff" />
+    <rect x="970" y="610" width="240" height="160" rx="26" fill="#ffffff" />
+    <rect x="680" y="610" width="240" height="160" rx="26" fill="#e4ff97" />
+    <rect x="390" y="610" width="240" height="160" rx="26" fill="#4d49fc" />
+  </g>
+
+  <g font-size="19" font-weight="600" letter-spacing="1.5">
+    <text x="124" y="270" fill="#a3127f">START</text>
+    <text x="414" y="270" fill="#0a6f9c">ENGINEERING</text>
+    <text x="704" y="270" fill="#8b4dff">AUTOMATION</text>
+    <text x="994" y="270" fill="#8b4dff">AUTOMATION</text>
+    <text x="1284" y="270" fill="#8b4dff">AUTOMATION</text>
+    <text x="1284" y="650" fill="#8b4dff">AUTOMATION</text>
+    <text x="994" y="650" fill="#8b4dff">AUTOMATION</text>
+    <text x="704" y="650" fill="#4a6a00">WRITERS</text>
+    <text x="414" y="650" fill="#e4ff97">PUBLISH</text>
+  </g>
+
+  <g font-size="29" font-weight="600" fill="#111114">
+    <text x="124" y="318">Incoming</text>
+    <text x="124" y="354">release tickets</text>
+
+    <text x="414" y="318">Tags and core</text>
+    <text x="414" y="354">fields added</text>
+
+    <text x="704" y="318">Secure Jira</text>
+    <text x="704" y="354">API pull</text>
+
+    <text x="994" y="318">LLM triage</text>
+    <text x="994" y="354">workflow</text>
+
+    <text x="1284" y="318">Acuity label:</text>
+    <text x="1284" y="354">low to high</text>
+
+    <text x="1284" y="698">High acuity</text>
+    <text x="1284" y="734">to the top</text>
+
+    <text x="994" y="698">Structured</text>
+    <text x="994" y="734">first draft</text>
+
+    <text x="704" y="698">Writers review</text>
+    <text x="704" y="734">and edit</text>
+
+    <text x="414" y="698" fill="#ffffff">Publish</text>
+    <text x="414" y="734" fill="#ffffff">release notes</text>
+  </g>
+
+  </g>
+</svg>

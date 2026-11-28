@@ -1,0 +1,100 @@
+---
+// One document on a project page, for example a PDF. The card shows a
+// picture of the first page, so a visitor can see what it is before
+// opening it. It opens in a new tab, which keeps the project page
+// where it was.
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+interface Props {
+  title: string;
+  /** A small line over the title, for example "Behind the scenes". */
+  note?: string;
+  /** What kind of file it is and how long, for example "PDF, 6 pages". */
+  detail: string;
+  href: string;
+  /** A picture of the first page. */
+  image: ImageMetadata;
+  imageAlt: string;
+}
+
+const { title, note, detail, href, image, imageAlt } = Astro.props;
+---
+
+<a class="doc" href={href} target="_blank" rel="noopener">
+  <div class="desk">
+    <Image src={image} alt={imageAlt} widths={[320, 640]} sizes="300px" />
+  </div>
+  <div class="words">
+    {note && <small>{note}</small>}
+    <h3>{title}</h3>
+    <p>{detail}. Opens in a new tab</p>
+  </div>
+</a>
+
+<style>
+  .doc {
+    display: block;
+    height: 100%;
+    overflow: hidden;
+    border-radius: var(--radius);
+    background: var(--card);
+    box-shadow: var(--shadow);
+    transition: transform 0.25s, box-shadow 0.25s;
+  }
+
+  .doc:hover {
+    transform: translateY(-6px);
+    box-shadow: var(--shadow-lift);
+  }
+
+  /* The grey area the page lies on. It turns lime when the card is
+     pointed at, like the rows of posts. Only the top of the page shows. */
+  .desk {
+    height: 250px;
+    padding: 34px 0 0;
+    overflow: hidden;
+    background: var(--soft);
+    transition: background 0.2s;
+  }
+
+  .doc:hover .desk {
+    background: var(--lime);
+  }
+
+  /* The page itself, like a sheet of paper */
+  .desk img {
+    width: 62%;
+    height: auto;
+    margin: 0 auto;
+    border-radius: 6px 6px 0 0;
+    box-shadow: var(--shadow);
+    transition: transform 0.3s;
+  }
+
+  .doc:hover .desk img {
+    transform: translateY(-10px);
+  }
+
+  .words {
+    padding: 22px 26px 26px;
+  }
+
+  small {
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--accent);
+  }
+
+  h3 {
+    margin: 4px 0 6px;
+    font-size: 21px;
+    letter-spacing: -0.01em;
+  }
+
+  p {
+    font-size: 14px;
+    color: var(--muted);
+  }
+</style>

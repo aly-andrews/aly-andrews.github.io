@@ -1,0 +1,278 @@
+---
+// The Netomi case study as a slideshow. It plays on the release notes
+// pipeline project page.
+// Each slide is one Markdown file in src/content/case-study/.
+//
+// Without JavaScript the slides appear one after another. With it, the
+// script at the bottom shows one slide at a time with Previous and
+// Next buttons, a slide list and arrow key support.
+import { getCollection, render } from 'astro:content';
+
+interface Props {
+  /**
+   * The heading level of each slide's title. Use "h4" when the slides
+   * sit under a level 3 heading, as they do inside a project's words.
+   */
+  level?: 'h3' | 'h4';
+}
+
+const { level = 'h3' } = Astro.props;
+const Title = level;
+
+const entries = (await getCollection('caseStudy')).sort((a, b) => a.data.order - b.data.order);
+const slides = await Promise.all(
+  entries.map(async (entry) => ({ entry, Content: (await render(entry)).Content })),
+);
+---
+
+<div class="deck">
+  <nav class="deck-list no-print" aria-label="Slides">
+    <ol>
+      {
+        slides.map(({ entry }, index) => (
+          <li>
+            <a href={`#slide-${index + 1}`}>{entry.data.title}</a>
+          </li>
+        ))
+      }
+    </ol>
+  </nav>
+
+  <div class="deck-main">
+    {
+      slides.map(({ entry, Content }, index) => (
+        <section class:list={['slide', entry.data.layout]} id={`slide-${index + 1}`}>
+          <p class="count">
+            Slide {index + 1} of {slides.length}
+          </p>
+          {/* One level below the heading the slides sit under, "The case study" */}
+          <Title class="title">{entry.data.title}</Title>
+          <div class="prose">
+            <Content />
+          </div>
+        </section>
+      ))
+    }
+
+    <div class="deck-controls no-print" hidden>
+      <button class="button" type="button" id="deck-prev">Previous</button>
+      <button class="button" type="button" id="deck-next">Next</button>
+      <button class="button ghost" type="button" id="deck-all" aria-pressed="false">Show all slides</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const deck = document.querySelector<HTMLElement>('.deck');
+  const slides = [...document.querySelectorAll<HTMLElement>('.slide')];
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('.deck-list a')];
+  const controls = document.querySelector<HTMLElement>('.deck-controls');
+  const prev = document.querySelector<HTMLButtonElement>('#deck-prev');
+  const next = document.querySelector<HTMLButtonElement>('#deck-next');
+  const all = document.querySelector<HTMLButtonElement>('#deck-all');
+
+  if (deck && controls && prev && next && all && slides.length > 0) {
+    let current = 0;
+    let showAll = false;
+
+    // Show one slide (or all of them) and update the buttons and the list.
+    const show = (index: number, updateAddress = true) => {
+      current = Math.max(0, Math.min(slides.length - 1, index));
+      slides.forEach((slide, i) => {
+        slide.hidden = !showAll && i !== current;
+      });
+      links.forEach((link, i) => {
+        if (i === current && !showAll) link.setAttribute('aria-current', 'true');
+        else link.removeAttribute('aria-current');
+      });
+      prev.disabled = showAll || current === 0;
+      next.disabled = showAll || current === slides.length - 1;
+      if (updateAddress) history.replaceState(null, '', `#slide-${current + 1}`);
+    };
+
+    // Open on the slide named in the address, for example #slide-4.
+    const fromAddress = () => {
+      const match = location.hash.match(/^#slide-(\d+)$/);
+      return match ? Number(match[1]) - 1 : 0;
+    };
+
+    prev.addEventListener('click', () => show(current - 1));
+    next.addEventListener('click', () => show(current + 1));
+
+    all.addEventListener('click', () => {
+      showAll = !showAll;
+      all.setAttribute('aria-pressed', String(showAll));
+      all.textContent = showAll ? 'Show one slide at a time' : 'Show all slides';
+      show(current, false);
+    });
+
+    links.forEach((link, i) => {
+      link.addEventListener('click', (event) => {
+        if (showAll) return;
+        event.preventDefault();
+        show(i);
+      });
+    });
+
+    // Left and right arrow keys move between slides, but only while the
+    // slides are on screen, so the keys do nothing odd further up the page.
+    document.addEventListener('keydown', (event) => {
+      if (showAll || event.altKey || event.ctrlKey || event.metaKey) return;
+      const box = deck.getBoundingClientRect();
+      if (box.bottom < 0 || box.top > window.innerHeight) return;
+      if (event.key === 'ArrowRight') show(current + 1);
+      if (event.key === 'ArrowLeft') show(current - 1);
+    });
+
+    window.addEventListener('hashchange', () => show(fromAddress(), false));
+
+    deck.classList.add('is-interactive');
+    controls.hidden = false;
+    show(fromAddress(), false);
+  }
+</script>
+
+<style>
+  .deck {
+    display: grid;
+    grid-template-columns: 240px minmax(0, 1fr);
+    gap: 32px;
+    align-items: start;
+  }
+
+  /* The slide list down the side */
+  .deck-list {
+    position: sticky;
+    top: 24px;
+    padding: 14px;
+    border-radius: var(--radius);
+    background: var(--card);
+    box-shadow: var(--shadow);
+  }
+
+  .deck-list ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: slide;
+  }
+
+  .deck-list a {
+    display: block;
+    padding: 8px 12px;
+    border-radius: 10px;
+    font-size: 14px;
+    line-height: 1.35;
+    color: var(--ink-soft);
+    transition: background 0.2s, color 0.2s;
+  }
+
+  .deck-list a:hover {
+    background: var(--page);
+    color: var(--accent);
+  }
+
+  .deck-list a[aria-current='true'] {
+    background: var(--lavender);
+    color: var(--ink);
+    font-weight: 500;
+  }
+
+  /* One slide */
+  .slide {
+    margin-bottom: 22px;
+    padding: 40px 44px 44px;
+    border-radius: var(--radius);
+    background: var(--card);
+    box-shadow: var(--shadow);
+  }
+
+  .is-interactive .slide {
+    min-height: 440px;
+    margin-bottom: 0;
+  }
+
+  .count {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--accent);
+  }
+
+  .slide .title {
+    margin: 6px 0 26px;
+    font-size: 32px;
+    letter-spacing: -0.02em;
+  }
+
+  .slide .prose {
+    max-width: none;
+  }
+
+  /* Slides that are a few large lines */
+  .statement .prose {
+    font-size: clamp(26px, 3.4vw, 40px);
+    font-weight: 500;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+
+  .statement .prose :global(strong) {
+    color: var(--accent);
+  }
+
+  .deck-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 20px;
+  }
+
+  .deck-controls[hidden] {
+    display: none;
+  }
+
+  .deck-controls button {
+    border: 0;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  .deck-controls button:disabled {
+    opacity: 0.35;
+    cursor: default;
+    transform: none;
+  }
+
+  @media (max-width: 860px) {
+    .deck {
+      grid-template-columns: 1fr;
+    }
+
+    .deck-list {
+      display: none;
+    }
+
+    .slide {
+      padding: 28px 24px 32px;
+    }
+  }
+
+  @media print {
+    .deck {
+      display: block;
+    }
+
+    .slide[hidden] {
+      display: block !important;
+    }
+
+    .slide {
+      min-height: 0 !important;
+      padding: 0 0 18px;
+      break-inside: avoid;
+    }
+  }
+</style>

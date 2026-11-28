@@ -1,5 +1,0 @@
-# Configure mise for Netlify builds
-# Explicitly set Ruby version to match Gemfile.lock
-
-[tools]
-ruby = "3.3.4"

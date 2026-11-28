@@ -1,0 +1,64 @@
+---
+// A stand-in for an image that has not been added yet. Every one of
+// these needs a real image before the site goes live.
+interface Props {
+  /** What the image will be, for example "Your new photo". */
+  label: string;
+  /** A smaller second line, for example "A screenshot". */
+  hint?: string;
+  /** Lets the page that uses it set the size and shape. */
+  class?: string;
+}
+
+// "rest" carries the marker Astro adds so the page that uses this
+// can style it from its own <style> block.
+const { label, hint, class: className, ...rest } = Astro.props;
+---
+
+<div
+  class:list={['placeholder', className]}
+  role="img"
+  aria-label={`Placeholder for an image: ${hint ?? label}`}
+  {...rest}
+>
+  <span>{label}</span>
+  {hint && <small>{hint}</small>}
+</div>
+
+<style>
+  .placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 14px;
+    overflow: hidden;
+    border-radius: 16px;
+    background: var(--soft);
+    color: var(--accent);
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.35;
+    text-align: center;
+  }
+
+  /* A small picture icon, drawn with CSS */
+  .placeholder::before {
+    content: '';
+    flex: none;
+    width: 34px;
+    height: 28px;
+    border: 2px solid currentColor;
+    border-radius: 6px;
+    background:
+      radial-gradient(circle at 28% 34%, currentColor 0 3px, transparent 3.5px),
+      linear-gradient(135deg, transparent 58%, currentColor 58% 62%, transparent 62%);
+    opacity: 0.7;
+  }
+
+  small {
+    font-weight: 400;
+    color: var(--muted);
+  }
+</style>

@@ -1,0 +1,181 @@
+---
+// The shape art on the home page, with Aly's headshot in a circle
+// that overlaps its bottom left corner. The photo is picked up from
+// src/assets/portrait/ once it is there (see src/lib/photos.ts).
+// Until then the circle shows a placeholder.
+//
+// The shapes sit on a grid of 120 by 120 squares, four across and
+// three down. Colours come from the "fill-" classes in global.css.
+import { Image } from 'astro:assets';
+import { headshot } from '../lib/photos';
+---
+
+<div class="art reveal">
+  <svg viewBox="0 0 480 360" aria-hidden="true">
+    {/* Top left: a square with a dot in each corner */}
+    <rect class="fill-green" x="0" y="0" width="120" height="120" rx="14"></rect>
+    <circle class="fill-purple" cx="16" cy="16" r="12"></circle>
+    <circle class="fill-purple" cx="104" cy="16" r="12"></circle>
+    <circle class="fill-purple" cx="16" cy="104" r="12"></circle>
+    <circle class="fill-purple" cx="104" cy="104" r="12"></circle>
+
+    {/* An arch with a line inside it */}
+    <path class="fill-indigo" d="M120 240 V120 a60 60 0 0 1 120 0 V240 Z"></path>
+    <path
+      class="line-lime"
+      stroke-width="12"
+      stroke-linecap="round"
+      d="M156 204 V128 a24 24 0 0 1 48 0 V204"></path>
+
+    {/* A flower. It spins (see "whirl" in the styles below). */}
+    <g transform="translate(300 60)">
+      <g class="whirl spins">
+        <circle class="fill-violet" cx="-26" cy="0" r="30"></circle>
+        <circle class="fill-violet" cx="26" cy="0" r="30"></circle>
+        <circle class="fill-violet" cx="0" cy="-26" r="30"></circle>
+        <circle class="fill-violet" cx="0" cy="26" r="30"></circle>
+        <circle class="fill-lime" cx="0" cy="0" r="14"></circle>
+      </g>
+    </g>
+
+    {/* A quarter circle, and a box with an arrow */}
+    <path class="fill-lime" d="M0 240 a120 120 0 0 1 120 -120 V240 Z"></path>
+    <rect class="fill-cyan" x="240" y="140" width="160" height="80"></rect>
+    <path class="line-ink" stroke-width="12" d="M252 180 H292 M272 158 L294 180 L272 202"></path>
+
+    {/* Curved bands coming in from the right */}
+    <path class="fill-magenta" d="M480 60 a180 150 0 0 0 0 300 Z"></path>
+    <path class="fill-orange" d="M480 100 a130 110 0 0 0 0 220 Z"></path>
+    <path class="fill-magenta" d="M480 140 a80 70 0 0 0 0 140 Z"></path>
+
+    {/* Bottom row: a half circle and a tile with a pinwheel */}
+    <path class="fill-indigo" d="M0 360 a120 120 0 0 1 240 0 Z"></path>
+    <rect class="fill-ink" x="240" y="240" width="120" height="120" rx="18"></rect>
+    <g class="fill-purple" transform="translate(300 300)">
+      {/* The pinwheel spins too */}
+      <g class="whirl spins">
+        <path d="M0 -44 a22 22 0 0 1 22 22 L0 0 Z"></path>
+        <path d="M44 0 a22 22 0 0 1 -22 22 L0 0 Z"></path>
+        <path d="M0 44 a22 22 0 0 1 -22 -22 L0 0 Z"></path>
+        <path d="M-44 0 a22 22 0 0 1 22 -22 L0 0 Z"></path>
+      </g>
+    </g>
+  </svg>
+
+  {/* The photo is at the top of the page, so it loads straight away ("eager") */}
+  <div class="headshot">
+    {
+      headshot ? (
+        <Image src={headshot} alt="Aly Andrews" width={360} loading="eager" />
+      ) : (
+        <div class="empty" role="img" aria-label="Placeholder for a headshot of Aly Andrews">
+          <span>Headshot</span>
+        </div>
+      )
+    }
+  </div>
+</div>
+
+<style>
+  .art {
+    position: relative;
+  }
+
+  svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  /*
+    The flower and the pinwheel spin, like every flower and pinwheel on
+    the site. Nothing else in the art
+    moves. Each one turns on its own centre as the page scrolls, and
+    whirls half a turn when the art is pointed at. "--scroll-turn" is
+    kept up to date by a script in src/layouts/Base.astro. The class
+    "spins" is what tells that script this page has something to turn.
+  */
+  .whirl {
+    transform-box: fill-box;
+    transform-origin: center;
+    rotate: var(--scroll-turn, 0deg);
+    transition: transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .art:hover .whirl {
+    transform: rotate(180deg);
+  }
+
+  /*
+    The headshot: a circle that sits over the bottom left corner of the
+    art, half on the drawing and half on the white page beside it. The
+    white ring keeps it clear of the shapes behind.
+
+    "left" and "bottom" are how far it hangs outside the art. The sizes
+    below are for a wide screen. Smaller screens have less room beside
+    the art, so the circle shrinks and tucks in (see the end of this block).
+  */
+  .headshot {
+    position: absolute;
+    left: -112px;
+    bottom: -22px;
+    width: 172px;
+    height: 172px;
+    overflow: hidden;
+    border: 6px solid var(--page);
+    border-radius: 50%;
+    background: var(--soft);
+  }
+
+  .headshot img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 100%;
+    color: var(--accent);
+    font-size: 13px;
+    font-weight: 500;
+  }
+
+  /* A small picture icon, drawn with CSS */
+  .empty::before {
+    content: '';
+    width: 34px;
+    height: 28px;
+    border: 2px solid currentColor;
+    border-radius: 6px;
+    background:
+      radial-gradient(circle at 28% 34%, currentColor 0 3px, transparent 3.5px),
+      linear-gradient(135deg, transparent 58%, currentColor 58% 62%, transparent 62%);
+    opacity: 0.7;
+  }
+
+  /* A narrower window: the words sit closer, so the circle moves in */
+  @media (max-width: 1139px) {
+    .headshot {
+      left: -44px;
+      bottom: -18px;
+      width: 150px;
+      height: 150px;
+    }
+  }
+
+  /* A phone or small tablet: the art sits under the words */
+  @media (max-width: 900px) {
+    .headshot {
+      left: -10px;
+      bottom: -16px;
+      width: 116px;
+      height: 116px;
+      border-width: 5px;
+    }
+  }
+</style>

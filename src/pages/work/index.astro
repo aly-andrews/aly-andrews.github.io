@@ -1,0 +1,178 @@
+---
+// The Work page: the three projects, each as a card with a picture.
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Shape from '../../components/Shape.astro';
+import WorkCard from '../../components/WorkCard.astro';
+
+const projects = (await getCollection('work')).sort((a, b) => a.data.order - b.data.order);
+
+// Loose shapes that hang off some of the cards, so the shapes run down
+// the page and overlap the work instead of sitting in one block. The
+// number is the card's place in the list, counting from 0. "where" is
+// one of the spots under "Loose shapes" in the styles below.
+const loose: Record<number, { kind: any; color: string; accent?: string; size: number; where: string }> = {
+  0: { kind: 'arch', color: 'indigo', size: 170, where: 'stand-top-right' },
+  1: { kind: 'pill', color: 'orange', size: 124, where: 'over-left' },
+  2: { kind: 'ring', color: 'magenta', size: 112, where: 'over-top-right' },
+  4: { kind: 'dots', color: 'green', accent: 'purple', size: 108, where: 'under-bottom-right' },
+  5: { kind: 'flower', color: 'violet', size: 118, where: 'over-top-left' },
+};
+---
+
+<Base
+  title="Work"
+  description="Selected work by Aly Andrews: a Claude-powered release notes pipeline, instructional video at Shopify and an onboarding program for new Shopify merchants."
+  heading="Work"
+  intro="I design programs, not isolated deliverables. Each series of assets works together so users can navigate a topic on their own."
+>
+  {/* Two shapes that float beside the heading */}
+  <div class="float" slot="art">
+    <Shape kind="quarter" color="lime" size={150} class="one" />
+    <Shape kind="pinwheel" color="purple" size={72} class="two" />
+  </div>
+
+  <ul class="cards">
+    {
+      projects.map((project, index) => (
+        <li class:list={['reveal', { lead: index === 0 }]}>
+          {loose[index] && (
+            <Shape
+              kind={loose[index].kind}
+              color={loose[index].color}
+              accent={loose[index].accent}
+              size={loose[index].size}
+              class={loose[index].where}
+            />
+          )}
+          <WorkCard
+            title={project.data.title}
+            meta={`${project.data.org}, ${project.data.period}`}
+            summary={project.data.summary}
+            href={`/work/${project.id}/`}
+            image={project.data.cover ?? project.data.image}
+            imageAlt={project.data.cover ? '' : project.data.imageAlt}
+            tags={project.data.types}
+            wide={index === 0}
+          />
+        </li>
+      ))
+    }
+  </ul>
+</Base>
+
+<style>
+  /* The shapes beside the heading */
+  .float {
+    position: relative;
+  }
+
+  .float :global(.one) {
+    right: 0;
+    top: -6px;
+  }
+
+  .float :global(.two) {
+    right: 196px;
+    top: 92px;
+  }
+
+  /* Two cards a row, with room between them. The lead project takes a
+     whole row. */
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 80px 56px;
+    padding-top: 112px;
+  }
+
+  .cards > li {
+    position: relative;
+    z-index: 0;
+  }
+
+  .cards > li.lead {
+    grid-column: 1 / -1;
+  }
+
+  /*
+    Loose shapes. Each one belongs to a card and hangs over one of its
+    edges. "over" spots sit on top of the card, "under" and "stand"
+    spots tuck behind it. "--s" is the width of the shape.
+  */
+  .cards :global(.shape) {
+    z-index: 2;
+  }
+
+  /* Stands behind the top edge, like something rising behind the card */
+  .cards :global(.stand-top-right) {
+    right: 64px;
+    top: calc(var(--s) * -0.62);
+    z-index: -1;
+  }
+
+  /* Sits across the left edge of the picture */
+  .cards :global(.over-left) {
+    left: calc(var(--s) * -0.4);
+    top: 56px;
+  }
+
+  .cards :global(.over-top-right) {
+    right: calc(var(--s) * -0.38);
+    top: calc(var(--s) * -0.38);
+  }
+
+  .cards :global(.over-top-left) {
+    left: calc(var(--s) * -0.38);
+    top: calc(var(--s) * -0.38);
+  }
+
+  /* Peeks out from behind the bottom right corner */
+  .cards :global(.under-bottom-right) {
+    right: calc(var(--s) * -0.34);
+    bottom: calc(var(--s) * -0.34);
+    z-index: -1;
+  }
+
+  /* A shape turns a little when its card is pointed at */
+  .cards > li:hover :global(.shape) {
+    transform: rotate(calc(var(--turn) + var(--hover-turn, 14deg)));
+  }
+
+  @media (max-width: 900px) {
+    .float {
+      display: none;
+    }
+
+    .cards {
+      gap: 64px 40px;
+      padding-top: 80px;
+    }
+  }
+
+  @media (max-width: 860px) {
+    .cards {
+      grid-template-columns: 1fr;
+    }
+
+
+    /* Less room beside the cards, so shapes hang over by less */
+    .cards :global(.over-left) {
+      left: calc(var(--s) * -0.2);
+    }
+
+    .cards :global(.over-top-right),
+    .cards :global(.under-bottom-right) {
+      right: calc(var(--s) * -0.18);
+    }
+
+    .cards :global(.over-top-left) {
+      left: calc(var(--s) * -0.18);
+    }
+
+    .cards :global(.stand-top-right) {
+      right: 28px;
+      top: calc(var(--s) * -0.42);
+    }
+  }
+</style>

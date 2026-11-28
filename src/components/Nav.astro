@@ -1,0 +1,99 @@
+---
+// The menu. Add or reorder pages here and every page updates.
+const links = [
+  { href: '/', label: 'Home' },
+  { href: '/work/', label: 'Work' },
+  { href: '/blog/', label: 'Blog' },
+  { href: '/about/', label: 'About' },
+  { href: '/resume/', label: 'Resume' },
+];
+
+// Pages that live at another address but belong under a menu link.
+// The manual is part of a Work project, so Work stays marked on it.
+const alsoUnder: Record<string, string[]> = {
+  '/work/': ['/getting-started-shopify'],
+};
+
+// Marks the link for the page the visitor is on.
+const path = Astro.url.pathname;
+// Home only matches the home page itself. Every other link also
+// matches the pages beneath it, so Work stays marked on a project page.
+const isCurrent = (href: string) =>
+  href === '/'
+    ? path === '/'
+    : path.startsWith(href.replace(/\/$/, '')) ||
+      (alsoUnder[href] ?? []).some((other) => path.startsWith(other));
+---
+
+<nav class="nav" aria-label="Main">
+  <a class="name" href="/">Aly Andrews</a>
+  <ul>
+    {
+      links.map((link) => (
+        <li>
+          <a href={link.href} aria-current={isCurrent(link.href) ? 'page' : undefined}>
+            {link.label}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</nav>
+
+<style>
+  .nav {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px 28px;
+    padding: 22px 0;
+    font-size: 15px;
+  }
+
+  .name {
+    font-weight: 600;
+  }
+
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    /* Lines the link text up with the page edge, not the pill around it */
+    margin: 0 -14px;
+  }
+
+  /* Each link is a pill. The page you are on is filled in. */
+  ul a {
+    display: block;
+    padding: 7px 14px;
+    border-radius: 999px;
+    transition: background 0.2s, color 0.2s;
+  }
+
+  ul a:hover {
+    background: color-mix(in srgb, var(--accent) 10%, transparent);
+    color: var(--accent);
+  }
+
+  ul a[aria-current='page'] {
+    background: var(--accent);
+    color: #fff;
+  }
+
+  /* Tighter pills on a phone, so all five links fit on one line */
+  @media (max-width: 520px) {
+    .nav {
+      font-size: 14px;
+    }
+
+    ul {
+      gap: 2px;
+      margin: 0 -9px;
+    }
+
+    ul a {
+      padding: 7px 9px;
+    }
+  }
+</style>

@@ -1,0 +1,382 @@
+---
+// The Resume page: a short timeline.
+// Each role has a description, at most one headline number and a link
+// to the project that shows the work. LinkedIn keeps the full history.
+import Base from '../layouts/Base.astro';
+import Shape from '../components/Shape.astro';
+
+const linkedIn = 'https://www.linkedin.com/in/alysaandrews/';
+
+const roles = [
+  {
+    title: "Technical Writer",
+    org: "Netomi",
+    dates: "April 2026 to present",
+    text: "Write and maintain product documentation across multiple feature areas in an agile, weekly-release environment, partnering with engineers and product managers to deliver accurate, audience-aligned release notes, user guides and feature documentation.",
+    stat: { value: "250", label: "engineering tickets triaged a week" },
+    link: { href: "/work/release-notes-pipeline/", label: "Release notes pipeline" },
+  },
+  {
+    title: "Senior Education Content Producer",
+    org: "Shopify",
+    dates: "July 2023 to March 2026",
+    text: "Produced educational content for Shopify Academy, creating articles, video scripts and documentation. Collaborated with Instructional Designers and Program Managers to develop certification tracks and modular learning experiences.",
+    stat: { value: "5 days to 1", label: "pre-production time, from idea to first draft" },
+    link: { href: "/work/video-at-shopify/#developer-content", label: "Developer content" },
+  },
+  {
+    title: "Video Production Lead",
+    org: "Shopify",
+    dates: "November 2021 to July 2023",
+    text: "Led an 11-person video production team, focusing on educational content for Shopify Help Center YouTube. Established management frameworks, absorbing senior management responsibilities during organizational restructuring.",
+    stat: { value: "14", label: "languages reached" },
+    link: { href: "/work/video-at-shopify/#help-center-youtube", label: "Help Center YouTube" },
+  },
+  {
+    title: "Senior Video Producer",
+    org: "Shopify",
+    dates: "June 2018 to November 2021",
+    text: "Owned educational video strategy for customer onboarding and product adoption. Managed end-to-end production, hosted on camera and established scalable workflows for international expansion.",
+    stat: { value: "100,000+", label: "YouTube subscribers within two years" },
+    link: { href: "/work/video-at-shopify/#videos", label: "Video tutorials" },
+  },
+  {
+    title: "Merchant Success Manager",
+    org: "Shopify",
+    dates: "January 2017 to June 2018",
+    text: "Oversaw merchant support and educational initiatives to enhance software adoption and outcomes. Developed onboarding flows and training materials for internal and external stakeholders.",
+  },
+  {
+    title: "Marketing Coordinator",
+    org: "Dr. Info / Group Healthcare",
+    dates: "May 2015 to January 2017",
+    text: "Coordinated video tutorial projects for healthcare apps, aligning stakeholders and ensuring timely delivery for clinical rollouts. Defined project scopes, managed timelines and coordinated promotional materials to support clinic deployments.",
+  },
+  {
+    title: "Advertising Consultant",
+    org: "The Ottawa Sun",
+    dates: "December 2011 to December 2012",
+    text: "Consulted with local businesses to sell advertising space, overseeing sales projects from initial pitch to delivery.",
+  },
+];
+
+const education = [
+  { name: "Technical Writing Graduate Certificate", school: "Algonquin College", years: "2024 to 2026" },
+  { name: "Marketing and Advertising Diploma", school: "Loyalist College", years: "2007 to 2009" },
+];
+
+const expertise = [
+  {
+    group: "Technical",
+    items: [
+      "Claude Code", "LLMs", "Reprise", "Markdown", "Git", "SEO", "Adobe Suite", "Wistia",
+      "Video Production", "Style Guide Authoring", "Docs-as-Code", "Data Analysis", "Screencasting",
+    ],
+  },
+  {
+    group: "Strategy",
+    items: [
+      "Content Strategy", "Documentation Lifecycle", "Localization Frameworks", "A/B Testing",
+      "Instructional Design", "Knowledge Management", "Support Deflection Strategy",
+      "Modular Content Design", "Audience Analysis",
+    ],
+  },
+  {
+    group: "Leadership",
+    items: [
+      "Team Management (11+ people)", "Process Optimization", "Cross-functional Training",
+      "Stakeholder Management", "Hiring & Onboarding Design", "SME Facilitation", "Training Facilitation",
+    ],
+  },
+];
+---
+
+<Base title="Resume" description="Aly Andrews’s resume: technical writer at Netomi, nine years at Shopify in support, video and education, and a Technical Writing certificate from Algonquin College." heading="Resume" intro="The short version. The full history is on LinkedIn.">
+  {/* Two shapes that float beside the heading. The pinwheel spins. */}
+  <div class="float no-print" slot="art">
+    <Shape kind="pinwheel" color="orange" size={92} class="one" />
+    <Shape kind="quarter" color="cyan" size={112} turn={90} class="two" />
+  </div>
+
+  <p class="actions no-print">
+    <a class="button" href={linkedIn} target="_blank" rel="noopener">See the full history on LinkedIn</a>
+  </p>
+
+  <section class="section">
+    <h2>Experience</h2>
+    <ol class="timeline">
+      {
+        roles.map((role) => (
+          <li class="reveal">
+            <p class="dates">{role.dates}</p>
+            <div class="role">
+              <h3>{role.title}</h3>
+              <p class="org">{role.org}</p>
+              <p class="text">{role.text}</p>
+              {
+                (role.stat || role.link) && (
+                  <p class="proof">
+                    {role.stat && (
+                      <span class="stat">
+                        <strong>{role.stat.value}</strong> {role.stat.label}
+                      </span>
+                    )}
+                    {role.link && (
+                      <a class="work no-print" href={role.link.href}>
+                        See the work: {role.link.label}
+                      </a>
+                    )}
+                  </p>
+                )
+              }
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+
+  <section class="section">
+    <h2>Education</h2>
+    <ul class="education">
+      {
+        education.map((item) => (
+          <li>
+            <strong>{item.name}</strong>
+            <span>
+              {item.school}, {item.years}
+            </span>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="section">
+    <h2>Expertise</h2>
+    <div class="expertise">
+      {
+        expertise.map((set) => (
+          <div>
+            <h3>{set.group}</h3>
+            <ul>
+              {set.items.map((item) => (
+                <li>{item}</li>
+              ))}
+            </ul>
+          </div>
+        ))
+      }
+    </div>
+  </section>
+</Base>
+
+<style>
+  /* The shapes beside the heading */
+  .float {
+    position: relative;
+  }
+
+  .float :global(.one) {
+    right: 44px;
+    top: 4px;
+  }
+
+  .float :global(.two) {
+    right: 236px;
+    top: 58px;
+  }
+
+  @media (max-width: 900px) {
+    .float {
+      display: none;
+    }
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-top: 40px;
+  }
+
+  .actions button {
+    border: 0;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  /* The line down the side, with a dot for each role */
+  .timeline {
+    max-width: 860px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .timeline li {
+    position: relative;
+    display: grid;
+    grid-template-columns: 190px 1fr;
+    gap: 28px;
+    padding: 0 0 36px 28px;
+    border-left: 2px solid var(--lavender);
+  }
+
+  .timeline li:last-child {
+    padding-bottom: 0;
+  }
+
+  .timeline li::before {
+    content: '';
+    position: absolute;
+    left: -8px;
+    top: 5px;
+    width: 14px;
+    height: 14px;
+    border: 3px solid var(--page);
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  .dates {
+    padding-top: 2px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--accent);
+  }
+
+  .role h3 {
+    font-size: 21px;
+  }
+
+  .org {
+    margin-top: 2px;
+    font-weight: 500;
+    color: var(--muted);
+  }
+
+  .text {
+    margin-top: 10px;
+    color: var(--ink-soft);
+  }
+
+  .proof {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 18px;
+    margin-top: 14px;
+    font-size: 15px;
+  }
+
+  .stat {
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: var(--lavender);
+    color: var(--ink);
+  }
+
+  .stat strong {
+    color: var(--accent);
+  }
+
+  .work {
+    color: var(--accent);
+    font-weight: 500;
+    border-bottom: 2px solid var(--accent);
+  }
+
+  .education {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    max-width: 860px;
+  }
+
+  .education li {
+    padding: 20px 24px;
+    border-radius: 16px;
+    background: var(--soft);
+  }
+
+  .education strong {
+    display: block;
+    font-weight: 600;
+  }
+
+  .education span {
+    font-size: 15px;
+    color: var(--muted);
+  }
+
+  .expertise {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 22px;
+  }
+
+  .expertise h3 {
+    margin-bottom: 12px;
+    font-size: 18px;
+  }
+
+  .expertise ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .expertise li {
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: var(--soft);
+    font-size: 14px;
+    color: var(--ink-soft);
+  }
+
+  @media (max-width: 760px) {
+    .timeline li {
+      grid-template-columns: 1fr;
+      gap: 4px;
+    }
+
+    .education,
+    .expertise {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media print {
+    .timeline li {
+      grid-template-columns: 150px 1fr;
+      padding-bottom: 14px;
+      break-inside: avoid;
+    }
+
+    .stat {
+      padding: 0;
+      background: none;
+    }
+
+    .education li,
+    .expertise li {
+      padding: 0;
+      box-shadow: none;
+    }
+
+    .expertise li::after {
+      content: ',';
+    }
+
+    .expertise li:last-child::after {
+      content: '';
+    }
+
+    .expertise ul {
+      gap: 0 6px;
+    }
+  }
+</style>

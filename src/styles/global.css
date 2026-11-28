@@ -1,0 +1,562 @@
+/*
+  Site-wide styles. Colours, fonts and spacing are defined once here
+  as variables, so a change in one place carries across every page.
+*/
+
+:root {
+  /* Text and page. The page is white and the colour sits in the pieces on it. */
+  --ink: #111114;
+  --ink-soft: #33333a;
+  --muted: #5a5a63;
+  --page: #ffffff;
+  --card: #ffffff;
+
+  /* The one colour for buttons and links */
+  --accent: #4d49fc;
+  --accent-dark: #3a36d6;
+
+  /* Soft colours for large areas: section headers, number cards, quotes */
+  --lavender: #d3c9ff;
+  --lime: #e4ff97;
+  --sky: #d9f4ff;
+  --blush: #ffd6f6;
+
+  /*
+    Neutral greys for quiet fills (tags, list rows, image placeholders)
+    and thin lines. They are grey on purpose: when these were lavender,
+    every page read as purple.
+  */
+  --soft: #f3f3f6;
+  --line: #e2e2e9;
+
+  /* A deeper lavender, used only in the quiet version of the card art */
+  --periwinkle: #afadfe;
+
+  /* Bold colours for the shape art only. They are too light for small text. */
+  --green: #24cb71;
+  --violet: #c7b9ff;
+  --purple: #8b4dff;
+  --cyan: #00b6ff;
+  --magenta: #ff1ad9;
+  --orange: #ff7237;
+
+  /* Type */
+  --font: "Inter Variable", "Inter", system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+
+  /* Shape and depth */
+  --radius: 22px;
+  --shadow: 0 2px 6px -3px rgba(17, 17, 20, 0.2), 0 16px 36px -22px rgba(17, 17, 20, 0.55);
+  --shadow-lift: 0 24px 44px -24px rgba(17, 17, 20, 0.6);
+
+  /* Layout */
+  --wrap: 1080px;
+  --gutter: 28px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font);
+  color: var(--ink);
+  background: var(--page);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  /* Loose shapes may hang past the edge of a small screen. This keeps
+     them from making the page scroll sideways. */
+  overflow-x: clip;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  font-weight: 600;
+}
+
+p {
+  margin: 0;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Keeps content centred at a readable width */
+.wrap {
+  max-width: var(--wrap);
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+}
+
+/* A block of the page with a heading */
+.section {
+  padding-top: 120px;
+}
+
+.section > h2 {
+  font-size: 30px;
+  margin-bottom: 36px;
+}
+
+@media (max-width: 700px) {
+  .section {
+    padding-top: 80px;
+  }
+}
+
+/* Buttons */
+.button {
+  display: inline-block;
+  padding: 14px 26px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 500;
+  transition: background 0.2s, transform 0.2s;
+}
+
+.button:hover {
+  background: var(--accent-dark);
+  transform: translateY(-2px);
+}
+
+.button.ghost {
+  background: transparent;
+  color: var(--accent);
+}
+
+.button.ghost:hover {
+  background: var(--soft);
+}
+
+/*
+  Shape art. Each class fills a shape with one colour from the palette,
+  so the drawings in src/components/ never hold a colour of their own.
+*/
+.fill-indigo { fill: var(--accent); }
+.fill-green { fill: var(--green); }
+.fill-violet { fill: var(--violet); }
+.fill-purple { fill: var(--purple); }
+.fill-cyan { fill: var(--cyan); }
+.fill-magenta { fill: var(--magenta); }
+.fill-orange { fill: var(--orange); }
+.fill-lime { fill: var(--lime); }
+.fill-lavender { fill: var(--lavender); }
+.fill-sky { fill: var(--sky); }
+.fill-blush { fill: var(--blush); }
+.fill-ink { fill: var(--ink); }
+.fill-white { fill: #fff; }
+.line-ink { fill: none; stroke: var(--ink); }
+.line-lime { fill: none; stroke: var(--lime); }
+
+/*
+  Fade-in on scroll. Add the class "reveal" to an element and it fades
+  up into place the first time it comes on screen. The "js" class is
+  set by a script in the page frame (src/layouts/Base.astro), so with
+  scripts turned off everything simply shows.
+*/
+.js .reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 0.6s, transform 0.6s;
+}
+
+.js .reveal.in {
+  opacity: 1;
+  transform: none;
+}
+
+/*
+  Long-form text: posts and other pages written in Markdown.
+  Wrap the content in an element with the class "prose".
+*/
+.prose {
+  max-width: 720px;
+  font-size: 18px;
+  line-height: 1.75;
+  color: var(--ink-soft);
+}
+
+.prose > * + * {
+  margin-top: 1.25em;
+}
+
+.prose h2 {
+  margin-top: 2.2em;
+  font-size: 28px;
+  color: var(--ink);
+}
+
+.prose h3 {
+  margin-top: 1.8em;
+  font-size: 21px;
+  color: var(--ink);
+}
+
+.prose strong {
+  color: var(--ink);
+}
+
+.prose a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.prose a:hover {
+  color: var(--accent-dark);
+  text-decoration-thickness: 2px;
+}
+
+.prose ul,
+.prose ol {
+  padding-left: 1.3em;
+}
+
+.prose ul {
+  list-style: disc;
+}
+
+.prose li + li {
+  margin-top: 0.4em;
+}
+
+.prose blockquote {
+  margin: 2em 0;
+  padding: 22px 28px;
+  border-radius: 18px;
+  background: var(--lavender);
+  color: var(--ink);
+  font-size: 21px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.prose blockquote p + p {
+  margin-top: 0.5em;
+  font-size: 16px;
+  font-weight: 400;
+  color: var(--ink-soft);
+}
+
+/*
+  A highlight: the few lines that matter most, such as what a project
+  led to. Written in Markdown as <div class="highlight"> on a line of
+  its own, an empty line, the words, an empty line, then </div>.
+  It is lime, so it reads differently from a quote, which is lavender.
+  A small heading inside it (### in Markdown) shows as its label.
+*/
+.prose .highlight {
+  margin: 2em 0;
+  padding: 24px 28px 26px;
+  border-radius: 18px;
+  background: var(--lime);
+  color: var(--ink);
+  font-size: 19px;
+  font-weight: 500;
+  line-height: 1.55;
+}
+
+.prose .highlight > * + * {
+  margin-top: 0.75em;
+}
+
+.prose .highlight h3 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--accent);
+}
+
+.prose img {
+  width: auto;
+  height: auto;
+  /* Images load only when they come on screen. One with no size at all
+     is never counted as on screen, so give it a starting size. */
+  min-width: 1px;
+  min-height: 1px;
+  max-height: 560px;
+  margin: 2.2em auto;
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+}
+
+/* Tables. A wide table scrolls sideways inside its own box on a small screen. */
+.prose table {
+  display: block;
+  width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.prose th,
+.prose td {
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+
+.prose th {
+  background: var(--soft);
+  color: var(--ink);
+}
+
+/* Checklists, written in Markdown as "- [ ] item" */
+.prose .contains-task-list {
+  padding-left: 0;
+  list-style: none;
+}
+
+.prose .task-list-item input {
+  width: 16px;
+  height: 16px;
+  margin: 0 10px 0 0;
+  vertical-align: -2px;
+  accent-color: var(--accent);
+}
+
+/*
+  Notes, tips and warnings. Add the class "callouts" beside "prose"
+  and a quote becomes a quiet box with its label on the first line.
+*/
+.prose.callouts blockquote {
+  margin: 1.6em 0;
+  padding: 16px 20px;
+  border: 1px solid var(--line);
+  border-left: 5px solid var(--accent);
+  border-radius: 12px;
+  background: var(--card);
+  font-size: inherit;
+  font-weight: 400;
+  line-height: 1.6;
+  color: var(--ink-soft);
+}
+
+.prose.callouts blockquote p + p {
+  margin-top: 0.3em;
+  font-size: inherit;
+}
+
+.prose.callouts blockquote strong:first-child {
+  color: var(--accent);
+}
+
+/* Code samples and Markdown examples */
+.prose pre {
+  padding: 20px 22px;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: var(--page) !important;
+  font-size: 14px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.prose :not(pre) > code {
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: var(--soft);
+  font-size: 0.9em;
+}
+
+/*
+  A step-by-step flow, written in Markdown as <ol class="flow">.
+  Each step is a box, with an arrow to the next one.
+*/
+.prose .flow {
+  max-width: 460px;
+  padding: 0;
+  list-style: none;
+}
+
+.prose .flow li {
+  position: relative;
+  margin: 0 0 30px;
+  padding: 12px 18px;
+  border-radius: 12px;
+  border: 1.5px solid var(--soft);
+  background: var(--soft);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--ink);
+}
+
+.prose .flow li:not(:last-child)::after {
+  content: '↓';
+  position: absolute;
+  left: 50%;
+  bottom: -30px;
+  line-height: 30px;
+  color: var(--accent);
+  transform: translateX(-50%);
+}
+
+.prose .flow li small {
+  display: block;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--accent);
+}
+
+.prose .flow .start {
+  border-color: var(--lavender);
+  background: var(--lavender);
+}
+
+.prose .flow .engineering {
+  border-color: var(--line);
+  background: var(--card);
+}
+
+.prose .flow .writers,
+.prose .flow .publish {
+  border-color: var(--sky);
+  background: var(--sky);
+}
+
+.prose .flow .publish {
+  border-color: var(--accent);
+}
+
+.prose .flow-loop {
+  margin-top: 0;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--accent);
+}
+
+.prose .flow-loop::before {
+  content: '↺ ';
+}
+
+/* Keyboard focus is always visible */
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+/* Lets keyboard and screen reader users jump past the menu */
+.skip-link {
+  position: absolute;
+  left: 16px;
+  top: -60px;
+  z-index: 10;
+  padding: 10px 16px;
+  border-radius: 10px;
+  background: var(--ink);
+  color: #fff;
+  transition: top 0.15s;
+}
+
+.skip-link:focus {
+  top: 16px;
+}
+
+/*
+  Printing: drop the menu, footer and colour so a page prints as a
+  clean document. Add the class "no-print" to anything that should
+  not appear on paper.
+*/
+@media print {
+  body {
+    background: #fff;
+    font-size: 11pt;
+    line-height: 1.45;
+  }
+
+  .nav ul,
+  .footer,
+  .skip-link,
+  .no-print,
+  astro-dev-toolbar {
+    display: none !important;
+  }
+
+  .page-head {
+    padding-bottom: 0 !important;
+    background: none !important;
+  }
+
+  .nav {
+    padding: 0 0 4px !important;
+    font-size: 16pt !important;
+  }
+
+  .page-title {
+    padding-top: 0 !important;
+  }
+
+  .page-title h1 {
+    font-size: 13pt !important;
+    color: var(--muted);
+  }
+
+  .section {
+    padding-top: 18px;
+  }
+
+  .section > h2 {
+    margin-bottom: 10px;
+    font-size: 14pt;
+  }
+
+  .js .reveal {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  * {
+    box-shadow: none !important;
+  }
+}
+
+/* Respect the "reduce motion" setting on the visitor's device */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .js .reveal {
+    opacity: 1;
+    transform: none;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}

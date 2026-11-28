@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 180" width="1440" height="720" preserveAspectRatio="xMidYMid slice">
+  <rect fill="#24cb71" width="360" height="180" />
+  <path fill="#e4ff97" d="M360 0 a180 180 0 0 0 -180 180 H360 Z" />
+  <path fill="#ff7237" d="M360 60 a120 120 0 0 0 -120 120 H360 Z" />
+  <g transform="translate(90 86)">
+    <circle fill="#c7b9ff" cx="-24" cy="0" r="28" />
+    <circle fill="#c7b9ff" cx="24" cy="0" r="28" />
+    <circle fill="#c7b9ff" cx="0" cy="-24" r="28" />
+    <circle fill="#c7b9ff" cx="0" cy="24" r="28" />
+    <circle fill="#4d49fc" cx="0" cy="0" r="12" />
+  </g>
+</svg>

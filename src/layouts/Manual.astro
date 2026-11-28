@@ -1,0 +1,320 @@
+---
+// The layout every page of the "Getting started on Shopify" manual
+// shares, the opening page included: the menu of sections down the
+// left, the page's words on the right, and Previous and Next at the
+// bottom. Both files in src/pages/getting-started-shopify/ use it, so
+// the opening page and the inner pages cannot drift apart.
+import { render } from 'astro:content';
+import type { CollectionEntry } from 'astro:content';
+import Base from './Base.astro';
+import Shape from '../components/Shape.astro';
+import VideoEmbed from '../components/VideoEmbed.astro';
+import { manualHome, manualProject, manualSummary } from '../lib/manual';
+
+type ManualPage = CollectionEntry<'manual'>;
+
+interface Props {
+  /** The page to show. */
+  page: ManualPage;
+  /** Every page of the manual, in order, starting with the opening page. */
+  pages: ManualPage[];
+}
+
+const { page, pages } = Astro.props;
+const { Content, headings } = await render(page);
+
+// The opening page is the file welcome.md. It lives at the manual's
+// own address and is called "Welcome" in the menu.
+const isOpening = page.id === 'welcome';
+const address = (entry: ManualPage) =>
+  entry.id === 'welcome' ? manualHome : `${manualHome}${entry.id}/`;
+const label = (entry: ManualPage) => (entry.id === 'welcome' ? 'Welcome' : entry.data.title);
+
+// The pages before and after this one.
+const place = pages.findIndex((entry) => entry.id === page.id);
+const previous = pages[place - 1];
+const next = pages[place + 1];
+
+// The "On this page" list: the main headings on this page.
+const onThisPage = headings.filter((heading) => heading.depth === 2);
+
+// The trail above the heading. Inner pages also link to the opening page.
+const trail = [
+  { label: 'Work', href: '/work/' },
+  { label: manualProject.title, href: manualProject.href },
+];
+if (!isOpening) trail.push({ label: 'Manual', href: manualHome });
+---
+
+<Base
+  title={isOpening ? page.data.title : `${page.data.title} | Getting started on Shopify manual`}
+  description={manualSummary}
+  trail={trail}
+  heading={page.data.title}
+>
+  <div class="manual">
+    <div class="side no-print">
+      <Shape kind="quarter" color="lime" size={96} class="peek" />
+      <nav class="sections" aria-label="Manual sections">
+        {/* Always in view, so a reader knows which project this manual belongs to */}
+        <p class="part-of">
+          <small>Part of</small>
+          <a href={manualProject.href}>{manualProject.title}</a>
+        </p>
+        <ol>
+          {
+            pages.map((entry) => (
+              <li>
+                <a href={address(entry)} aria-current={entry.id === page.id ? 'page' : undefined}>
+                  {label(entry)}
+                </a>
+              </li>
+            ))
+          }
+        </ol>
+      </nav>
+    </div>
+
+    <div class="main">
+      {
+        onThisPage.length > 1 && (
+          <nav class="on-this-page no-print" aria-label="On this page">
+            <h2>On this page</h2>
+            <ul>
+              {onThisPage.map((heading) => (
+                <li>
+                  <a href={`#${heading.slug}`}>{heading.text}</a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )
+      }
+
+      {
+        page.data.video && (
+          <div class="video">
+            <VideoEmbed {...page.data.video} />
+          </div>
+        )
+      }
+
+      <article class="prose callouts">
+        <Content />
+      </article>
+
+      {/* Previous and next. The last page leads back to the project. */}
+      <nav class="more no-print" aria-label="Manual pages">
+        {
+          previous && (
+            <a href={address(previous)}>
+              <small>Previous</small>
+              <span>{label(previous)}</span>
+            </a>
+          )
+        }
+        {
+          next ? (
+            <a class="next" href={address(next)}>
+              <small>{isOpening ? 'Start reading' : 'Next'}</small>
+              <span>{label(next)}</span>
+            </a>
+          ) : (
+            <a class="next" href={manualProject.href}>
+              <small>Back to the project</small>
+              <span>{manualProject.title}</span>
+            </a>
+          )
+        }
+      </nav>
+    </div>
+  </div>
+</Base>
+
+<style>
+  /* The menu on the left, the page on the right */
+  .manual {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr);
+    gap: 40px;
+    align-items: start;
+    padding-top: 48px;
+  }
+
+  /* The side column stays in view while the page scrolls */
+  .side {
+    position: sticky;
+    top: 24px;
+    z-index: 0;
+  }
+
+  /* One loose shape peeking out from behind the side menu */
+  .side :global(.peek) {
+    left: calc(var(--s) * -0.42);
+    top: calc(var(--s) * -0.42);
+    z-index: -1;
+  }
+
+  /* Which project the manual belongs to, with the way back */
+  .part-of {
+    margin: 0 0 10px;
+    padding: 6px 12px 14px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .part-of small {
+    display: block;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--muted);
+  }
+
+  .sections .part-of a {
+    display: inline;
+    padding: 0;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--accent);
+  }
+
+  .sections .part-of a:hover {
+    background: none;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  /* The list of manual sections down the side */
+  .sections {
+    padding: 14px;
+    border-radius: var(--radius);
+    background: var(--card);
+    box-shadow: var(--shadow);
+  }
+
+  .sections ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .sections a {
+    display: block;
+    padding: 8px 12px;
+    border-radius: 10px;
+    font-size: 14px;
+    color: var(--ink-soft);
+    transition: background 0.2s, color 0.2s;
+  }
+
+  .sections a:hover {
+    background: var(--page);
+    color: var(--accent);
+  }
+
+  .sections a[aria-current='page'] {
+    background: var(--lavender);
+    color: var(--ink);
+    font-weight: 500;
+  }
+
+  .main {
+    max-width: 760px;
+  }
+
+  .on-this-page {
+    margin-bottom: 32px;
+    padding: 18px 22px;
+    border-radius: 16px;
+    background: var(--card);
+    box-shadow: var(--shadow);
+  }
+
+  .on-this-page h2 {
+    margin-bottom: 8px;
+    font-size: 15px;
+    letter-spacing: 0;
+  }
+
+  .on-this-page li {
+    padding: 2px 0;
+    font-size: 15px;
+  }
+
+  .on-this-page a {
+    color: var(--accent);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+  }
+
+  .video {
+    margin-bottom: 32px;
+  }
+
+  .prose {
+    max-width: none;
+  }
+
+  .more {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: 56px;
+  }
+
+  .more a {
+    display: block;
+    padding: 20px 24px;
+    border-radius: 16px;
+    background: var(--card);
+    box-shadow: var(--shadow);
+    transition: background 0.2s;
+  }
+
+  .more a:hover {
+    background: var(--lavender);
+  }
+
+  .more .next {
+    grid-column: 2;
+    text-align: right;
+  }
+
+  .more small {
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--accent);
+  }
+
+  .more span {
+    font-weight: 500;
+  }
+
+  @media (max-width: 860px) {
+    .manual {
+      grid-template-columns: 1fr;
+      gap: 24px;
+    }
+
+    .side {
+      position: static;
+    }
+
+    .side :global(.peek) {
+      display: none;
+    }
+
+    .sections ol {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2px;
+    }
+  }
+
+  @media print {
+    .manual {
+      display: block;
+    }
+  }
+</style>

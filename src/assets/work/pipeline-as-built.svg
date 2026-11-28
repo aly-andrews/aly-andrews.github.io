@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" width="1600" height="1000" font-family="Inter, -apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif">
+  <defs>
+    <filter id="lift" x="-10%" y="-10%" width="120%" height="140%">
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#111114" flood-opacity="0.14" />
+    </filter>
+    <marker id="arrow" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1 1 L11 6 L1 11 Z" fill="#111114" />
+    </marker>
+    <marker id="arrow-soft" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1 1 L11 6 L1 11 Z" fill="#4d49fc" />
+    </marker>
+  </defs>
+
+  <rect width="1600" height="1000" fill="#f3f3f6" />
+
+  <path d="M1600 0 V150 a150 150 0 0 1 -150 -150 Z" fill="#e4ff97" />
+  <g transform="translate(118 878)" fill="#8b4dff">
+    <path d="M0 -46 a23 23 0 0 1 23 23 L0 0 Z" />
+    <path d="M46 0 a23 23 0 0 1 -23 23 L0 0 Z" />
+    <path d="M0 46 a23 23 0 0 1 -23 -23 L0 0 Z" />
+    <path d="M-46 0 a23 23 0 0 1 23 -23 L0 0 Z" />
+  </g>
+
+  <g transform="translate(139 54) scale(0.84)">
+
+  <g stroke="#111114" stroke-width="5" fill="none" stroke-linecap="round">
+    <path d="M677 260 C 677 322, 907 300, 907 352" />
+    <path d="M1147 260 C 1147 322, 907 300, 907 352" />
+  </g>
+  <g stroke="#111114" stroke-width="5" fill="none" marker-end="url(#arrow)">
+    <path d="M907 260 V394" />
+    <path d="M285 490 H339" />
+    <path d="M545 490 H571" />
+    <path d="M777 490 H803" />
+    <path d="M1009 490 H1035" />
+    <path d="M1241 490 H1267" />
+    <path d="M443 700 V586" />
+  </g>
+
+  <path d="M1371 586 V785 H551" stroke="#4d49fc" stroke-width="5" stroke-dasharray="4 12" stroke-linecap="round" fill="none" marker-end="url(#arrow-soft)" />
+  <text x="600" y="766" font-size="23" font-weight="600" fill="#4d49fc">Calibrated against published notes</text>
+
+  <text x="105" y="216" font-size="22" font-weight="500" fill="#5a5a63">Run as slash commands,</text>
+  <text x="105" y="246" font-size="22" font-weight="500" fill="#5a5a63">with a person at each checkpoint</text>
+
+  <g filter="url(#lift)">
+    <rect x="105" y="455" width="180" height="70" rx="20" fill="#d9f4ff" />
+    <rect x="587" y="190" width="180" height="70" rx="20" fill="#d9f4ff" />
+    <rect x="787" y="190" width="240" height="70" rx="20" fill="#d9f4ff" />
+    <rect x="1047" y="190" width="200" height="70" rx="20" fill="#d9f4ff" />
+    <rect x="345" y="400" width="196" height="180" rx="26" fill="#ffffff" />
+    <rect x="577" y="400" width="196" height="180" rx="26" fill="#e4ff97" />
+    <rect x="809" y="400" width="196" height="180" rx="26" fill="#ffffff" />
+    <rect x="1041" y="400" width="196" height="180" rx="26" fill="#e4ff97" />
+    <rect x="1273" y="400" width="196" height="180" rx="26" fill="#4d49fc" />
+    <rect x="345" y="700" width="196" height="172" rx="26" fill="#ffd6f6" />
+  </g>
+
+  <g font-size="19" font-weight="600" letter-spacing="1.5">
+    <text x="587" y="170" fill="#0a6f9c">SOURCES FOR THE DRAFT</text>
+    <text x="105" y="436" fill="#0a6f9c">SOURCE</text>
+    <text x="367" y="440" fill="#8b4dff">COMMAND</text>
+    <text x="599" y="440" fill="#4a6a00">PERSON</text>
+    <text x="831" y="440" fill="#8b4dff">COMMAND</text>
+    <text x="1063" y="440" fill="#4a6a00">PERSON</text>
+    <text x="1295" y="440" fill="#e4ff97">COMMAND</text>
+    <text x="367" y="740" fill="#a3127f">RULE SYSTEM</text>
+  </g>
+
+  <g font-size="21" font-weight="600" fill="#111114">
+    <text x="125" y="497">Jira tickets</text>
+    <text x="607" y="232">Jira tickets</text>
+    <text x="811" y="232">GitHub changelogs</text>
+    <text x="1067" y="232">Docs repository</text>
+  </g>
+
+  <g font-size="33" font-weight="700" fill="#111114">
+    <text x="367" y="490">Triage</text>
+    <text x="599" y="490">Check</text>
+    <text x="831" y="490">Draft</text>
+    <text x="1063" y="490">Review</text>
+    <text x="1295" y="490" fill="#ffffff">Publish</text>
+    <text x="367" y="790">Rules</text>
+  </g>
+
+  <g font-size="17" font-weight="500" fill="#33333a">
+    <text x="367" y="526">250 tickets</text>
+    <text x="367" y="549">a week</text>
+
+    <text x="599" y="526">The triage,</text>
+    <text x="599" y="549">before any drafting</text>
+
+    <text x="831" y="526">Release notes and</text>
+    <text x="831" y="549">article updates</text>
+
+    <text x="1063" y="526">Writers and</text>
+    <text x="1063" y="549">product managers</text>
+
+    <text x="1295" y="526" fill="#e6e6ff">To the help portal,</text>
+    <text x="1295" y="549" fill="#e6e6ff">in mere minutes</text>
+
+    <text x="367" y="824">From management’s</text>
+    <text x="367" y="847">triage framework</text>
+  </g>
+
+  </g>
+</svg>

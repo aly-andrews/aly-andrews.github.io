@@ -1,0 +1,152 @@
+---
+// Shape art for the top of a project card. It stands in until the
+// project has a picture of its own. There are six drawings, and a
+// card picks one by number. Colours come from the "fill-" classes
+// in global.css.
+interface Props {
+  /** Which drawing to show, 1 to 6. */
+  variant?: number;
+  /**
+   * Draws it in soft lavenders with one spot of indigo, for places
+   * where the art should sit back and not compete with what is around it.
+   */
+  quiet?: boolean;
+}
+
+const { variant = 1, quiet = false } = Astro.props;
+// Any number works: 7 shows drawing 1 again, 8 shows drawing 2.
+const drawing = ((variant - 1) % 6) + 1;
+---
+
+<svg
+  class:list={[{ quiet }]}
+  viewBox="0 0 360 180"
+  preserveAspectRatio="xMidYMid slice"
+  aria-hidden="true"
+>
+  {
+    drawing === 1 && (
+      <>
+        <rect class="bg fill-violet" width="360" height="180" />
+        <path class="fill-indigo" d="M40 180 V90 a50 50 0 0 1 100 0 V180 Z" />
+        <rect class="fill-lime" x="160" y="60" width="140" height="60" rx="30" />
+        <path class="line-ink" stroke-width="12" d="M178 90 H276 M250 68 L276 90 L250 112" />
+        <circle class="fill-green" cx="320" cy="150" r="46" />
+      </>
+    )
+  }
+  {
+    drawing === 2 && (
+      <>
+        <rect class="bg fill-lime" width="360" height="180" />
+        <path class="fill-green" d="M0 180 a120 120 0 0 1 240 0 Z" />
+        <circle class="fill-magenta" cx="270" cy="70" r="54" />
+        <circle class="fill-white" cx="270" cy="70" r="22" />
+        <rect class="fill-violet" x="150" y="20" width="40" height="40" rx="8" />
+      </>
+    )
+  }
+  {
+    drawing === 3 && (
+      <>
+        <rect class="bg fill-green" width="360" height="180" />
+        <path class="fill-lime" d="M360 0 a180 180 0 0 0 -180 180 H360 Z" />
+        <path class="fill-orange" d="M360 60 a120 120 0 0 0 -120 120 H360 Z" />
+        <g transform="translate(90 86)">
+          <circle class="fill-violet" cx="-24" cy="0" r="28" />
+          <circle class="fill-violet" cx="24" cy="0" r="28" />
+          <circle class="fill-violet" cx="0" cy="-24" r="28" />
+          <circle class="fill-violet" cx="0" cy="24" r="28" />
+          <circle class="fill-indigo" cx="0" cy="0" r="12" />
+        </g>
+      </>
+    )
+  }
+  {
+    drawing === 4 && (
+      <>
+        <rect class="bg fill-indigo" width="360" height="180" />
+        <path class="fill-lime" d="M10 180 a100 100 0 0 1 200 0 Z" />
+        <path class="fill-violet" d="M50 180 a60 60 0 0 1 120 0 Z" />
+        <rect class="fill-ink" x="230" y="36" width="104" height="104" rx="16" />
+        <g class="fill-purple" transform="translate(282 88)">
+          <path d="M0 -38 a19 19 0 0 1 19 19 L0 0 Z" />
+          <path d="M38 0 a19 19 0 0 1 -19 19 L0 0 Z" />
+          <path d="M0 38 a19 19 0 0 1 -19 -19 L0 0 Z" />
+          <path d="M-38 0 a19 19 0 0 1 19 -19 L0 0 Z" />
+        </g>
+      </>
+    )
+  }
+  {
+    drawing === 5 && (
+      <>
+        <rect class="bg fill-blush" width="360" height="180" />
+        <rect class="fill-green" x="34" y="34" width="112" height="112" rx="14" />
+        <circle class="fill-purple" cx="52" cy="52" r="10" />
+        <circle class="fill-purple" cx="128" cy="52" r="10" />
+        <circle class="fill-purple" cx="52" cy="128" r="10" />
+        <circle class="fill-purple" cx="128" cy="128" r="10" />
+        <path class="fill-indigo" d="M360 180 H200 a160 160 0 0 1 160 -160 Z" />
+        <circle class="fill-orange" cx="306" cy="126" r="40" />
+      </>
+    )
+  }
+  {
+    drawing === 6 && (
+      <>
+        <rect class="bg fill-cyan" width="360" height="180" />
+        <path class="line-ink" stroke-width="14" d="M36 90 H166 M130 54 L166 90 L130 126" />
+        <path class="fill-lime" d="M206 180 V100 a50 50 0 0 1 100 0 V180 Z" />
+        <circle class="fill-magenta" cx="336" cy="26" r="44" />
+        <circle class="fill-white" cx="256" cy="100" r="16" />
+      </>
+    )
+  }
+</svg>
+
+<style>
+  svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  /*
+    The quiet version. Every bold colour is swapped for one of three
+    soft tones, so the drawing keeps its shapes but sits back:
+      strongest shapes   periwinkle
+      middle shapes      lavender
+      lightest shapes    white
+    Arrows and the dark tile turn indigo, the one spot of real colour.
+  */
+  .quiet .fill-indigo,
+  .quiet .fill-magenta {
+    fill: var(--periwinkle);
+  }
+
+  .quiet .fill-green,
+  .quiet .fill-violet,
+  .quiet .fill-orange {
+    fill: var(--lavender);
+  }
+
+  .quiet .fill-lime,
+  .quiet .fill-purple {
+    fill: #fff;
+  }
+
+  .quiet .fill-ink {
+    fill: var(--accent);
+  }
+
+  .quiet .line-ink {
+    stroke: var(--accent);
+  }
+
+  /* The background, and anything drawn as a hole in a shape */
+  .quiet .bg,
+  .quiet .fill-white {
+    fill: var(--soft);
+  }
+</style>

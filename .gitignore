@@ -1,17 +1,16 @@
-_site
-.jekyll-cache
-vendor/bundle
-.bundle
+# Downloaded building blocks. Recreate with: npm install
+node_modules/
 
-# PR preview directories (managed by GitHub Actions)
-pr/
-pr-preview/
+# Build output and Astro's working files
+dist/
+.astro/
 
-# Debug logs
-_preview_debug.log
+# Machine files
+.DS_Store
+npm-debug.log*
+.env
 
-# Build output
-_site/
-
-# Local backup
-netomi-case-study/speaker-notes-backup.md
+# Private: rules and notes for Claude. Never published
+CLAUDE.md
+PUBLISHING.md
+.claude/
